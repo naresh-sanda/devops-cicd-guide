@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI/CD, Deployment &amp; Auto-Scaling Engineering Handbook · By Naresh Sanda</title>
+<meta name="author" content="Naresh Sanda">
+<meta name="description" content="Complete public hands-on handbook and interview prep guide for CI/CD, Docker, GitHub Actions, Kubernetes Auto-Scaling across Java (JAR/WAR), React, and Python. Authored by Naresh Sanda.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CI/CD, Deployment &amp; Auto-Scaling Engineering Handbook — By Naresh Sanda">
+<meta property="og:description" content="From manual SSH WAR/JAR deploys to automated CI/CD, Docker, ghcr.io, VPN Self-Hosted Runners, and Kubernetes Auto-Scaling. Includes interactive simulator, whiteboard sketches &amp; 12 interview Q&amp;As.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b192c">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --navy: #0b192c;
+    --blue: #0284c7;
+    --blue-soft: #f0f9ff;
+    --blue-border: #bae6fd;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+    --mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: var(--sans); color: var(--text); background: var(--bg);
+    font-size: 15px; line-height: 1.65;
+  }
+  .layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 58px); }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; height: auto; } }
+
+  /* Premium Sticky Top Header */
+  .top-header {
+    position: sticky; top: 0; z-index: 50; height: 58px;
+    background: rgba(11, 25, 44, 0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    color: #fff; box-shadow: 0 4px 18px rgba(11, 25, 44, 0.2);
+  }
+  .th-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .th-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; color: #fff; letter-spacing: -0.03em; flex-shrink: 0;
+  }
+  .th-title { font-weight: 700; font-size: 14.5px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .th-badge {
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+  }
+  .th-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .author-chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 5px;
+    border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    font-size: 12.5px; color: #e2e8f0;
+  }
+  .author-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, #059669, #0284c7);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 700; color: #fff;
+  }
+  .th-btn {
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+    color: #f8fafc; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: all 0.15s; font-family: inherit;
+  }
+  .th-btn:hover { background: rgba(255,255,255,0.18); }
+  .th-btn.accent { background: #4f46e5; border-color: #818cf8; }
+  .th-btn.accent:hover { background: #4338ca; }
+  @media (max-width: 720px) { .th-badge, .hide-sm { display: none; } }
+
+  /* Premium Left Sidebar */
+  .sidebar {
+    background: linear-gradient(180deg, #091322 0%, #0d1b30 100%);
+    color: #cbd5e1; padding: 18px 14px 24px;
+    position: sticky; top: 58px; height: calc(100vh - 58px); overflow-y: auto;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-direction: column;
+  }
+  .sidebar::-webkit-scrollbar { width: 5px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 999px; }
+  .sb-progress-wrap { margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+  .sb-progress-head { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; font-weight: 600; margin-bottom: 6px; }
+  .sb-progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+  .sb-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #34d399); border-radius: 999px; transition: width 0.15s ease; }
+  .sb-search {
+    width: 100%; padding: 8px 11px; border-radius: 8px; font-size: 12.5px; font-family: inherit;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #f8fafc;
+    margin-bottom: 12px; outline: none; transition: border-color 0.15s, background 0.15s;
+  }
+  .sb-search::placeholder { color: #64748b; }
+  .sb-search:focus { border-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
+  .toc-title {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #64748b;
+    margin: 14px 0 6px; padding: 0 8px; font-weight: 700; display: flex; align-items: center; gap: 6px;
+  }
+  .toc-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
+  .toc a {
+    display: flex; align-items: center; gap: 8px; color: #94a3b8; text-decoration: none;
+    font-size: 12.5px; font-weight: 500; padding: 7px 10px; border-radius: 8px; margin-bottom: 2px;
+    border-left: 2.5px solid transparent; transition: all 0.16s ease;
+  }
+  .toc a:hover { background: rgba(255,255,255,0.06); color: #f8fafc; transform: translateX(2px); }
+  .toc a.toc-active {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.08));
+    color: #fff; font-weight: 600; border-left-color: #38bdf8;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.22);
+  }
+  .toc a.toc-hidden { display: none; }
+  .toc-badge {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px;
+    font-size: 10px; padding: 1.5px 6px; border-radius: 6px; font-family: var(--mono);
+    background: rgba(148, 163, 184, 0.14); color: #94a3b8; font-weight: 700; flex-shrink: 0;
+  }
+  .toc a:hover .toc-badge, .toc a.toc-active .toc-badge {
+    background: rgba(56, 189, 248, 0.24); color: #7dd3fc;
+  }
+  .sb-footer {
+    margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11.5px; color: #64748b; display: flex; flex-direction: column; gap: 4px;
+  }
+  .sb-footer strong { color: #cbd5e1; font-size: 12px; }
+
+  /* Code Copy Button & Back-to-Top */
+  .code-wrap { position: relative; }
+  .code-copy-btn {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    background: rgba(255,255,255,0.1); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+    font-family: var(--sans); transition: all 0.15s;
+  }
+  .code-copy-btn:hover { background: rgba(56, 189, 248, 0.28); color: #fff; border-color: #38bdf8; }
+  .back-top {
+    position: fixed; bottom: 24px; right: 24px; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--navy); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 22px rgba(11,25,44,0.3); cursor: pointer; font-size: 16px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 45;
+  }
+  .back-top.show { opacity: 1; pointer-events: auto; }
+  .back-top:hover { background: var(--blue); transform: translateY(-2px); }
+  .mobile-menu-btn { display: none; }
+  @media (max-width: 960px) {
+    .mobile-menu-btn { display: inline-flex; }
+    .sidebar { display: none; position: fixed; left: 0; top: 58px; width: 280px; z-index: 60; box-shadow: 8px 0 30px rgba(0,0,0,0.45); }
+    .sidebar.open { display: flex; }
+  }
+
+  /* Main content */
+  .main { padding: 36px 48px 80px; max-width: 1060px; }
+  @media (max-width: 720px) { .main { padding: 20px 18px 60px; } }
+
+  .hero {
+    background: linear-gradient(135deg, #0b192c 0%, #16325b 60%, #0e7490 100%);
+    color: #fff; border-radius: 16px; padding: 32px 36px; margin-bottom: 32px;
+    box-shadow: 0 12px 30px -10px rgba(11,25,44,0.35);
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.25; letter-spacing: -0.02em; }
+  .hero p { margin: 0; color: #cbd5e1; font-size: 15px; max-width: 760px; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #f8fafc;
+  }
+
+  section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2 {
+    font-size: 22px; margin: 0 0 14px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--border); color: var(--navy); letter-spacing: -0.015em;
+  }
+  h3 { font-size: 16.5px; margin: 22px 0 8px; color: var(--text); }
+  p { margin: 0 0 12px; color: var(--text-2); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 22px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .callout {
+    border-radius: 10px; padding: 14px 18px; margin: 14px 0; font-size: 14px;
+    border-left: 4px solid var(--blue); background: var(--blue-soft); color: #0c4a6e;
+  }
+  .callout.green { border-left-color: var(--green); background: var(--green-soft); color: #065f46; }
+  .callout.amber { border-left-color: var(--amber); background: var(--amber-soft); color: #78350f; }
+  .callout.indigo { border-left-color: var(--indigo); background: var(--indigo-soft); color: #312e81; }
+  .callout strong { color: inherit; }
+
+  .compare-old { border-top: 4px solid var(--red); }
+  .compare-new { border-top: 4px solid var(--green); }
+  .compare-old h3 { color: var(--red); margin-top: 0; }
+  .compare-new h3 { color: var(--green); margin-top: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 13.5px; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  th { background: #f1f5f9; color: var(--text); font-weight: 600; text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  code {
+    font-family: var(--mono); font-size: 12.5px; background: #f1f5f9; color: #0f172a;
+    padding: 2px 6px; border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-fg); padding: 16px 18px; border-radius: 10px;
+    overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; margin: 10px 0 16px;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 999px; font-family: var(--mono);
+  }
+  .tag-java { background: #fef3c7; color: #92400e; }
+  .tag-war { background: #ffedd5; color: #9a3412; }
+  .tag-react { background: #e0f2fe; color: #075985; }
+  .tag-py { background: #dcfce7; color: #166534; }
+
+  .diagram-wrap {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin: 16px 0; overflow-x: auto;
+  }
+  .step-card {
+    display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px;
+    background: #fff; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px;
+  }
+  .step-num {
+    min-width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+  }
+  ul { padding-left: 20px; margin: 6px 0 12px; color: var(--text-2); }
+  li { margin-bottom: 5px; }
+  .glossary-term { font-weight: 700; color: var(--navy); }
+  .footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* Interactive Animated CI/CD Simulator */
+  .sim-box {
+    background: linear-gradient(180deg, #0b192c 0%, #0f172a 100%);
+    color: #e2e8f0; border-radius: 14px; padding: 22px 24px; margin: 18px 0 28px;
+    border: 1px solid #1e293b; box-shadow: 0 14px 32px -12px rgba(15,23,42,0.45);
+  }
+  .sim-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .sim-head h3 { margin: 0; color: #fff; font-size: 16px; }
+  .sim-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sim-btn {
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #f8fafc;
+    padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .sim-btn:hover { background: rgba(255,255,255,0.16); transform: translateY(-1px); }
+  .sim-btn.primary { background: #0284c7; border-color: #38bdf8; }
+  .sim-btn.primary:hover { background: #0369a1; }
+  .sim-btn.green { background: #059669; border-color: #34d399; }
+  .sim-btn.amber { background: #b45309; border-color: #fbbf24; }
+  .sim-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .sim-stage-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; position: relative; margin: 14px 0; }
+  @media (max-width: 820px) { .sim-stage-row { grid-template-columns: 1fr; } }
+  .sim-node {
+    background: rgba(30, 41, 59, 0.8); border: 1.5px solid #334155; border-radius: 10px;
+    padding: 12px; text-align: center; transition: all 0.3s ease; position: relative;
+  }
+  .sim-node .sn-icon { font-size: 20px; margin-bottom: 4px; display: block; }
+  .sim-node .sn-title { font-weight: 700; font-size: 12.5px; color: #f8fafc; display: block; }
+  .sim-node .sn-sub { font-size: 11px; color: #94a3b8; font-family: var(--mono); display: block; margin-top: 3px; }
+  .sim-node.sim-active {
+    border-color: #38bdf8; background: rgba(2, 132, 199, 0.22);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 0 22px rgba(56, 189, 248, 0.3);
+    transform: translateY(-3px);
+  }
+  .sim-node.sim-done { border-color: #34d399; background: rgba(5, 150, 105, 0.18); }
+  .sim-node.sim-warn { border-color: #fbbf24; background: rgba(180, 83, 9, 0.24); box-shadow: 0 0 18px rgba(251, 191, 36, 0.28); }
+
+  .sim-pods-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px;
+    padding: 12px 14px; margin-top: 12px;
+  }
+  .sim-pods { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .sim-pod {
+    padding: 5px 10px; border-radius: 6px; font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+    background: rgba(5, 150, 105, 0.22); border: 1px solid #34d399; color: #6ee7b7;
+    animation: podPop 0.35s ease;
+  }
+  .sim-pod.v2 { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #7dd3fc; }
+  .sim-pod.scaling { background: rgba(168, 85, 247, 0.25); border-color: #c084fc; color: #e9d5ff; }
+  @keyframes podPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+  .sim-cpu { font-family: var(--mono); font-size: 12px; color: #cbd5e1; }
+  .sim-narrator {
+    margin-top: 12px; padding: 11px 14px; border-radius: 8px;
+    background: rgba(255,255,255,0.06); border-left: 3px solid #38bdf8;
+    font-size: 13px; color: #e2e8f0; min-height: 44px;
+  }
+
+  /* Whiteboard Sketch Cards & Sticky Notes */
+  .wb-card {
+    background: #fff; border: 2px dashed #cbd5e1; border-radius: 14px;
+    padding: 16px; margin: 18px 0; box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+  }
+  .wb-card img { width: 100%; height: auto; border-radius: 8px; display: block; border: 1px solid #e2e8f0; }
+  .wb-caption { font-size: 12.5px; color: var(--muted); margin-top: 8px; text-align: center; font-style: italic; }
+  .sticky-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
+  @media (max-width: 820px) { .sticky-grid { grid-template-columns: 1fr; } }
+  .sticky {
+    padding: 16px 18px; border-radius: 6px 6px 18px 6px;
+    box-shadow: 2px 4px 12px rgba(15,23,42,0.08); font-size: 13.5px;
+    border-top: 4px solid rgba(0,0,0,0.08);
+  }
+  .sticky.yellow { background: #fef9c3; color: #713f12; }
+  .sticky.blue { background: #e0f2fe; color: #0c4a6e; }
+  .sticky.green { background: #dcfce7; color: #14532d; }
+  .sticky.pink { background: #fce7f3; color: #831843; }
+  .sticky.purple { background: #f3e8ff; color: #581c87; }
+  .sticky.orange { background: #ffedd5; color: #7c2d12; }
+  .sticky strong { display: block; margin-bottom: 6px; font-size: 14px; }
+  .checklist { list-style: none; padding: 0; margin: 10px 0; }
+  .checklist li { padding: 7px 10px; border-bottom: 1px dashed var(--border); display: flex; gap: 10px; align-items: flex-start; }
+  .checklist li:last-child { border-bottom: none; }
+  .chk { color: var(--green); font-weight: 700; }
+
+  /* Interview Q&A Accordions & Author Strip */
+  .hero-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.14);
+    font-size: 12.5px; color: #e2e8f0;
+  }
+  .qa-item {
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 10px; overflow: hidden; transition: border-color 0.15s;
+  }
+  .qa-item[open] { border-color: var(--blue-border); box-shadow: 0 4px 14px -6px rgba(2,132,199,0.16); }
+  .qa-item summary {
+    padding: 13px 16px; font-weight: 600; font-size: 14px; color: var(--navy);
+    cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .qa-item summary::-webkit-details-marker { display: none; }
+  .qa-item summary::after { content: '+'; font-size: 18px; color: var(--blue); font-weight: 700; }
+  .qa-item[open] summary::after { content: '−'; }
+  .qa-ans { padding: 0 16px 14px; font-size: 13.5px; color: var(--text-2); border-top: 1px dashed var(--border); padding-top: 12px; }
+  .qa-tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--indigo-soft); color: var(--indigo); margin-right: 8px; }
+
+  @media print {
+    .top-header, .sidebar, .sim-btns, .th-btn { display: none !important; }
+    .layout { display: block; }
+    .main { padding: 0; max-width: 100%; }
+    .qa-item { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="top-header">
+  <div class="th-left">
+    <button type="button" class="th-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">☰</button>
+    <span class="th-logo">CD</span>
+    <span class="th-title">CI/CD, Deployment &amp; Auto-Scaling Engineering Handbook</span>
+    <span class="th-badge">Public Edition</span>
+  </div>
+  <div class="th-right">
+    <span class="author-chip">
+      <span class="author-avatar">NS</span>
+      <span>By <strong>Naresh Sanda</strong></span>
+    </span>
+    <a href="#interview-prep" class="th-btn accent hide-sm">Interview Prep</a>
+    <button type="button" class="th-btn hide-sm" onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebarNav">
+    <div class="sb-progress-wrap">
+      <div class="sb-progress-head"><span>Reading Progress</span><span id="sbPct">0%</span></div>
+      <div class="sb-progress-bar"><div class="sb-progress-fill" id="sbFill"></div></div>
+    </div>
+    <input type="search" id="tocFilter" class="sb-search" placeholder="Filter topics (e.g. docker, vpn, qa)…">
+    <nav class="toc" id="tocNav">
+      <div class="toc-title">Interactive &amp; Visuals</div>
+      <a href="#live-simulator"><span class="toc-badge">▶</span>Animated CI/CD Simulator</a>
+      <a href="#whiteboard-notes"><span class="toc-badge">✎</span>Whiteboard Sketch Notes</a>
+
+      <div class="toc-title">Foundations</div>
+      <a href="#mental-model"><span class="toc-badge">01</span>SSH Manual vs CI/CD</a>
+      <a href="#exact-journey"><span class="toc-badge">1.1</span>git push → Live URL (Exact Flow)</a>
+      <a href="#lifecycle"><span class="toc-badge">02</span>Full CI/CD Flow Cycle</a>
+      <a href="#ci-server-core"><span class="toc-badge">03</span>What IS a CI Server? (Core)</a>
+      <a href="#ghcr-guide"><span class="toc-badge">3.1</span>ghcr.io &amp; Managing Images</a>
+      <a href="#glossary"><span class="toc-badge">04</span>Terminology Glossary</a>
+
+      <div class="toc-title">Multi-Stack Recipes</div>
+      <a href="#stacks"><span class="toc-badge">05</span>Java JAR / WAR, React &amp; Python</a>
+
+      <div class="toc-title">Standards &amp; Architecture</div>
+      <a href="#standards"><span class="toc-badge">06</span>Industry Standards &amp; 12-Factor</a>
+      <a href="#deploy-strategies"><span class="toc-badge">07</span>Deployment Strategies</a>
+      <a href="#scaling"><span class="toc-badge">08</span>Scaling &amp; Auto-Scaling</a>
+
+      <div class="toc-title">Hands-On Labs (Module-Wise)</div>
+      <a href="#hands-on"><span class="toc-badge">09</span>Pre-Flight &amp; Lab Overview</a>
+      <a href="#lab-migration"><span class="toc-badge">9.1</span>Migration Studio (Java JAR)</a>
+      <a href="#lab-dashboard"><span class="toc-badge">9.2</span>Dashboard App (Java WAR)</a>
+      <a href="#lab-cp-api"><span class="toc-badge">9.3</span>ControlPanel API (Python)</a>
+      <a href="#lab-cp-ui"><span class="toc-badge">9.4</span>ControlPanel UI (React)</a>
+      <a href="#lab-all"><span class="toc-badge">9.5</span>Full Stack Deploy &amp; Scale</a>
+
+      <div class="toc-title">Execution Runbook</div>
+      <a href="#dev-linux-runbook"><span class="toc-badge">10</span>Deploy to Your Dev Linux VM</a>
+      <a href="#cicd-to-autoscale"><span class="toc-badge">10.5</span>CI/CD → Auto-Scaling Pods</a>
+      <a href="#mastery-notes"><span class="toc-badge">11</span>Sticky Notes &amp; Mastery Check</a>
+      <a href="#interview-prep"><span class="toc-badge">12</span>Interview Cracking Playbook</a>
+    </nav>
+    <div class="sb-footer">
+      <strong>Authored by Naresh Sanda</strong>
+      <span>Public Engineering Reference · 2026</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="hero">
+      <h1>Complete CI/CD, Deployment &amp; Auto-Scaling Guide</h1>
+      <p>
+        Designed specifically for developers transitioning from <strong>manual SSH WAR/JAR copying</strong> to
+        modern, automated, zero-static-config CI/CD pipelines across <strong>Java (JAR &amp; WAR)</strong>,
+        <strong>React</strong>, and <strong>Python</strong> — using <code>anvizent-migration-studio</code> as our live hands-on lab.
+      </p>
+      <div class="hero-pills">
+        <span class="pill">Java 21 · Spring Boot JAR</span>
+        <span class="pill">Tomcat WAR</span>
+        <span class="pill">React / Vite</span>
+        <span class="pill">Python / FastAPI</span>
+        <span class="pill">Docker &amp; Containers</span>
+        <span class="pill">Auto-Scaling</span>
+        <span class="pill">Interview Prep</span>
+      </div>
+      <div class="hero-meta">
+        <span><strong>Author:</strong> Naresh Sanda</span>
+        <span>·</span>
+        <span><strong>Audience:</strong> Software Engineers Moving from Local / SSH Deployments to Modern DevOps</span>
+        <span>·</span>
+        <span><strong>Edition:</strong> Public Reference &amp; Interview Guide</span>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE ANIMATED SIMULATOR -->
+    <section id="live-simulator" style="margin-bottom:32px">
+      <div class="sim-box">
+        <div class="sim-head">
+          <h3>Interactive Animated Flow: Watch CI/CD, Auto-Scaling &amp; Rollback Live</h3>
+          <div class="sim-btns">
+            <button type="button" class="sim-btn primary" id="simPushBtn">▶ Simulate git push (Full CI/CD)</button>
+            <button type="button" class="sim-btn green" id="simScaleBtn">⚡ Simulate Traffic Spike (Auto-Scale)</button>
+            <button type="button" class="sim-btn amber" id="simRollbackBtn">⏪ Simulate 10s Rollback</button>
+          </div>
+        </div>
+
+        <div class="sim-stage-row">
+          <div class="sim-node" id="sn-1">
+            <span class="sn-icon">💻</span>
+            <span class="sn-title">1. Dev Laptop</span>
+            <span class="sn-sub" id="sn-1-sub">git push origin main</span>
+          </div>
+          <div class="sim-node" id="sn-2">
+            <span class="sn-icon">⚙️</span>
+            <span class="sn-title">2. GitHub CI (Linux VM)</span>
+            <span class="sn-sub" id="sn-2-sub">mvn test + docker build</span>
+          </div>
+          <div class="sim-node" id="sn-3">
+            <span class="sn-icon">📦</span>
+            <span class="sn-title">3. ghcr.io Registry</span>
+            <span class="sn-sub" id="sn-3-sub">image: v1.0.1</span>
+          </div>
+          <div class="sim-node" id="sn-4">
+            <span class="sn-icon">🚀</span>
+            <span class="sn-title">4. CD Runner / K8s</span>
+            <span class="sn-sub" id="sn-4-sub">docker compose / kubectl</span>
+          </div>
+          <div class="sim-node" id="sn-5">
+            <span class="sn-icon">🌐</span>
+            <span class="sn-title">5. Live App (:8085)</span>
+            <span class="sn-sub" id="sn-5-sub">/actuator/health = UP</span>
+          </div>
+        </div>
+
+        <div class="sim-pods-bar">
+          <div class="sim-pods" id="simPodsHost">
+            <span class="sim-pod">Pod #1 (v1.0.1) · Healthy</span>
+            <span class="sim-pod">Pod #2 (v1.0.1) · Healthy</span>
+          </div>
+          <div class="sim-cpu" id="simCpuText">Active Image: <strong>v1.0.1</strong> · Avg CPU: <strong>28%</strong> · Replicas: <strong>2 / 10</strong></div>
+        </div>
+
+        <div class="sim-narrator" id="simNarrator">
+          Click <strong>▶ Simulate git push</strong> above to watch your code travel automatically from your laptop to live production containers with zero SSH!
+        </div>
+      </div>
+
+      <!-- WHITEBOARD SKETCH ILLUSTRATIONS -->
+      <div id="whiteboard-notes" class="grid-2" style="scroll-margin-top:20px">
+        <div class="wb-card" style="margin:0">
+          <img src="images/cicd-whiteboard-flow.jpg" alt="Hand-drawn whiteboard sketchnote of full CI/CD flow from git push to Live URL" style="cursor:zoom-in" onclick="window.open(this.src,'_blank')">
+          <div class="wb-caption">Whiteboard Note #1: Full CI/CD Journey — Laptop → GitHub Actions → ghcr.io → VPN Dev Linux Machine → Live URL</div>
+        </div>
+        <div class="wb-card" style="margin:0">
+          <img src="images/autoscale-whiteboard-notes.jpg" alt="Hand-drawn whiteboard sketchnote of Kubernetes Auto-Scaling Pods" style="cursor:zoom-in" onclick="window.open(this.src,'_blank')">
+          <div class="wb-caption">Whiteboard Note #2: Stateless Auto-Scaling Pods — HPA adds/removes Pods automatically without touching any Linux VM</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1 -->
+    <section id="mental-model">
+      <h2>1. From Manual SSH Deployment to CI/CD (The Mental Model)</h2>
+      <p>
+        If you have deployed apps by running <code>mvn package</code> on your laptop, copying a <code>.war</code> or <code>.jar</code>
+        file over SSH/SCP to a server, stopping Tomcat or killing a Java PID, and running <code>java -jar app.jar</code> —
+        you already understand the <em>goal</em> of deployment! <strong>CI/CD simply automates those exact steps</strong>,
+        makes them repeatable, tests every change automatically, and removes human error.
+      </p>
+
+      <div class="grid-2">
+        <div class="card compare-old">
+          <h3>Old Way: Manual SSH Copy</h3>
+          <ul>
+            <li>Developer runs <code>mvn clean package</code> on their laptop.</li>
+            <li>"Works on my machine" — different JDK/Node/Python versions than the server.</li>
+            <li>Manually SCP/copy <code>app.war</code> or <code>app.jar</code> over SSH.</li>
+            <li>Manually edit <code>application.properties</code> on the server with DB passwords.</li>
+            <li>Kill old process → downtime while restarting.</li>
+            <li>If something breaks, panic and hunt for the previous JAR to roll back.</li>
+            <li>Scaling to 3 servers means repeating SSH steps 3 times!</li>
+          </ul>
+        </div>
+        <div class="card compare-new">
+          <h3>Modern Way: Automated CI/CD</h3>
+          <ul>
+            <li>Developer pushes code to Git (<code>git push</code>).</li>
+            <li><strong>CI server</strong> builds &amp; runs tests automatically in a clean container.</li>
+            <li>Packages the app + exact runtime (JDK 21 / Nginx / Python) into an immutable <strong>Docker Image</strong>.</li>
+            <li>Pushes the versioned image (e.g. <code>v1.0.42</code>) to a <strong>Container Registry</strong>.</li>
+            <li><strong>CD server</strong> deploys automatically with zero downtime and health checks.</li>
+            <li>Zero static DB config inside the image (our <code>/setup</code> screen or Vault/Env).</li>
+            <li>Rollback = redeploy previous image tag <code>v1.0.41</code> in 10 seconds.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout green">
+        <strong>Key Insight:</strong> You already completed a huge CI/CD prerequisite in <code>anvizent-migration-studio</code>!
+        By adding the <code>/setup</code> wizard + <code>app_setup_state</code> table, the exact same Docker image can be deployed
+        to Dev, QA, Staging, or Production with <strong>zero static DB configuration</strong> baked into the JAR or Git repo.
+      </div>
+
+      <!-- SECTION 1.1: ZERO-MYSTERY EXACT JOURNEY -->
+      <div id="exact-journey" class="card" style="border-top:4px solid #4f46e5;margin-top:20px;scroll-margin-top:20px">
+        <h3 style="margin-top:0;color:var(--indigo)">1.1 Exact Journey: From <code>git push</code> on Your Laptop → Live URL on Your Linux Machine</h3>
+        <p>
+          Forget buzzwords for a moment. Here is <strong>literally what you install ONCE on your Linux machine</strong> and
+          <strong>literally how your code moves step-by-step until it is live at <code>http://&lt;linux-ip&gt;:8085</code></strong>.
+        </p>
+
+        <h3>Part 1: What You Install / Setup ONCE on Your Linux Dev Machine (Only 3 Things!)</h3>
+        <table>
+          <thead>
+            <tr><th style="width:40px">#</th><th style="width:230px">What to Install / Place on Linux</th><th>Why It Is Needed (Plain English)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td><strong>Docker Engine + Docker Compose</strong></td>
+              <td>The runtime that downloads and executes your packaged Java / Tomcat / Python / React containers. Replaces installing JDK, Tomcat, Python, and Node manually.</td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td><strong>GitHub Self-Hosted Runner</strong><br><small>(small background service)</small></td>
+              <td>Listens to GitHub over outbound HTTPS (works behind VPN!). When GitHub finishes building your new image, this agent automatically runs the deploy commands on your Linux machine.</td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td><strong>One <code>docker-compose.yml</code> file</strong><br><small>(e.g. in <code>/opt/anvizent/</code>)</small></td>
+              <td>A 15-line file telling Docker: <em>"Run image <code>ghcr.io/.../anvizent-migration-studio:latest</code> on port <code>8085</code> and keep <code>/app/data</code> persistent."</em></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Part 2: What Happens Automatically Every Time You Run <code>git push</code> (7 Literal Steps)</h3>
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div><strong>Your Windows Laptop → GitHub:</strong> You edit code (Java, React, or Python), test locally, and run <code>git push origin main</code>. <em>(You push ONLY source code — never <code>.jar</code>, <code>.war</code>, or <code>dist/</code>!)</em></div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div><strong>GitHub Wakes Up:</strong> GitHub detects your new commit on <code>main</code>, reads <code>.github/workflows/ci-cd.yml</code>, and boots a fresh temporary Ubuntu Linux VM in GitHub's cloud.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div><strong>GitHub Cloud VM Compiles &amp; Packages:</strong> That cloud VM runs <code>mvn test</code> (or <code>pytest</code> / <code>npm run build</code>). If tests fail, the pipeline STOPS (broken code never reaches your Linux machine!). If tests pass, it runs <code>docker build</code> using your <code>Dockerfile</code>, creating one self-contained <strong>Docker Image</strong> (your compiled JAR+JRE, WAR+Tomcat, Python+Uvicorn, or React+Nginx).</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div><strong>GitHub Cloud VM Uploads to <code>ghcr.io</code>:</strong> The VM runs <code>docker push ghcr.io/&lt;you&gt;/&lt;app&gt;:latest</code> (and <code>:sha-xxxx</code>), storing your newly built image under GitHub's <strong>Packages</strong> tab, and then destroys itself.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <div><strong>GitHub Triggers Your Linux Dev Machine:</strong> GitHub sends the <code>cd-deploy</code> job (<code>runs-on: self-hosted</code>) to the <strong>GitHub Self-Hosted Runner</strong> waiting on your VPN Linux Dev machine.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">6</div>
+          <div><strong>Your Linux Dev Machine Pulls &amp; Restarts Container:</strong> The runner automatically runs:
+            <code>docker compose pull</code> (downloads the fresh image from <code>ghcr.io</code>) →
+            <code>docker compose up -d</code> (replaces the old container with the new one on port <code>8085</code>) →
+            <code>curl http://localhost:8085/actuator/health</code> (verifies the app started cleanly).
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">7</div>
+          <div><strong>Live URL Ready!</strong> Open <code>http://&lt;your-linux-dev-ip&gt;:8085</code> in your browser over VPN — your latest code is live! Zero SSH login, zero manual JAR/WAR copying, zero manual Tomcat restart.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="lifecycle">
+      <h2>2. Full CI/CD Flow Cycle (End-to-End)</h2>
+      <p>
+        Every modern CI/CD pipeline splits into two halves:
+        <strong>CI (Continuous Integration)</strong> — proving the code builds, passes tests, and is packaged cleanly; and
+        <strong>CD (Continuous Delivery / Deployment)</strong> — safely shipping that verified package to environments.
+      </p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 980 210" width="100%" height="auto" style="min-width:780px">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+            </marker>
+          </defs>
+          <!-- CI Background -->
+          <rect x="8" y="8" width="522" height="194" rx="12" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+          <text x="22" y="30" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#0369a1">CONTINUOUS INTEGRATION (CI) — Automated on every Git Push / PR</text>
+
+          <!-- CD Background -->
+          <rect x="546" y="8" width="426" height="194" rx="12" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+          <text x="560" y="30" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#047857">CONTINUOUS DELIVERY / DEPLOYMENT (CD) — Automated Release</text>
+
+          <!-- Nodes -->
+          <g font-family="Inter,sans-serif" text-anchor="middle">
+            <!-- 1 Code -->
+            <rect x="22" y="54" width="105" height="72" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="74" y="82" font-size="12.5" font-weight="700" fill="#0f172a">1. Git Push</text>
+            <text x="74" y="100" font-size="10.5" fill="#475569">Code / PR</text>
+            <text x="74" y="114" font-size="10" fill="#64748b">GitHub / GitLab</text>
+
+            <!-- 2 Build & Test -->
+            <rect x="148" y="54" width="115" height="72" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="205" y="82" font-size="12.5" font-weight="700" fill="#0f172a">2. Build &amp; Test</text>
+            <text x="205" y="100" font-size="10.5" fill="#475569">mvn test / pytest</text>
+            <text x="205" y="114" font-size="10" fill="#64748b">npm run build</text>
+
+            <!-- 3 Scan -->
+            <rect x="284" y="54" width="105" height="72" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="336" y="82" font-size="12.5" font-weight="700" fill="#0f172a">3. Quality</text>
+            <text x="336" y="100" font-size="10.5" fill="#475569">Lint · Sonar</text>
+            <text x="336" y="114" font-size="10" fill="#64748b">Security Scan</text>
+
+            <!-- 4 Package -->
+            <rect x="410" y="54" width="108" height="72" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="464" y="82" font-size="12.5" font-weight="700" fill="#0f172a">4. Package</text>
+            <text x="464" y="100" font-size="10.5" fill="#475569">Docker Build</text>
+            <text x="464" y="114" font-size="10" fill="#64748b">Push Registry</text>
+
+            <!-- 5 Staging -->
+            <rect x="562" y="54" width="115" height="72" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+            <text x="619" y="82" font-size="12.5" font-weight="700" fill="#0f172a">5. Staging</text>
+            <text x="619" y="100" font-size="10.5" fill="#475569">Auto-Deploy</text>
+            <text x="619" y="114" font-size="10" fill="#64748b">Smoke Tests</text>
+
+            <!-- 6 Prod -->
+            <rect x="698" y="54" width="120" height="72" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+            <text x="758" y="82" font-size="12.5" font-weight="700" fill="#0f172a">6. Production</text>
+            <text x="758" y="100" font-size="10.5" fill="#475569">Rolling / Blue-Green</text>
+            <text x="758" y="114" font-size="10" fill="#64748b">Health Probes</text>
+
+            <!-- 7 Monitor -->
+            <rect x="839" y="54" width="118" height="72" rx="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+            <text x="898" y="82" font-size="12.5" font-weight="700" fill="#0f172a">7. Observe</text>
+            <text x="898" y="100" font-size="10.5" fill="#475569">Logs · Metrics</text>
+            <text x="898" y="114" font-size="10" fill="#64748b">Auto-Scale</text>
+          </g>
+
+          <!-- Arrows -->
+          <line x1="127" y1="90" x2="146" y2="90" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="263" y1="90" x2="282" y2="90" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="389" y1="90" x2="408" y2="90" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="518" y1="90" x2="560" y2="90" stroke="#059669" stroke-width="2.2" marker-end="url(#arr)"/>
+          <line x1="677" y1="90" x2="696" y2="90" stroke="#059669" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="818" y1="90" x2="837" y2="90" stroke="#059669" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Feedback loop -->
+          <path d="M 898 126 L 898 168 L 74 168 L 74 130" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="486" y="185" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#64748b">Fast Feedback Loop: Alerts, Logs, or Instant Rollback to Previous Image Tag</text>
+        </svg>
+      </div>
+
+      <div class="callout indigo">
+        <strong>Continuous Delivery vs Continuous Deployment:</strong>
+        <ul>
+          <li><strong>Continuous Delivery:</strong> Everything up to Production is automated, and a human clicks <strong>"Approve"</strong> to release to Production (most enterprise teams start here!).</li>
+          <li><strong>Continuous Deployment:</strong> Every commit that passes all automated tests goes straight to Production with zero manual clicks.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CORE CI SERVER ANATOMY -->
+    <section id="ci-server-core">
+      <h2>3. Under the Hood: What Actually IS a CI Server? (GitHub vs Linux Machine)</h2>
+      <p>
+        This is the #1 question every developer asks when starting CI/CD:
+        <em>"When you say 'CI Server', is it GitHub? Or is it a Linux machine?"</em>
+        The real answer is: <strong>it is BOTH working together</strong> — an <strong>Orchestrator (Brain)</strong>
+        and a <strong>Runner (a real Linux machine that does the work)</strong>.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--indigo)">Part A: The Orchestrator (The Brain)</h3>
+          <p><strong>Examples:</strong> GitHub Actions, GitLab CI, Jenkins Controller, Azure DevOps, Bitbucket Pipelines.</p>
+          <ul>
+            <li>Listens for Git events (<code>git push</code>, Pull Request, release tag <code>v1.0.0</code>).</li>
+            <li>Reads your workflow YAML (e.g. <code>.github/workflows/ci-cd.yml</code>).</li>
+            <li>Holds your encrypted <strong>Secrets</strong> (SSH keys, registry tokens, API keys).</li>
+            <li>Assigns jobs to a Runner, streams live terminal logs to the web UI, and records green/red pass/fail history.</li>
+            <li><em>Does NOT compile your Java/React/Python code itself!</em></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--blue)">Part B: The Runner / Agent (The Linux Machine)</h3>
+          <p><strong>Under the hood:</strong> Every single build command (<code>mvn test</code>, <code>npm run build</code>, <code>docker build</code>) executes on a <strong>real Linux VM</strong> (usually Ubuntu)!</p>
+          <ul>
+            <li><strong>Option 1 — Cloud-Hosted Runner (e.g. GitHub's <code>ubuntu-latest</code>):</strong> GitHub rents/boots a brand-new temporary Ubuntu Linux VM in the cloud for you (JDK, Maven, Node, Python, Docker pre-installed), runs your build, and <strong>destroys the VM</strong> immediately after. Zero server maintenance!</li>
+            <li><strong>Option 2 — Self-Hosted Runner (Your Own Linux Machine):</strong> You install a lightweight runner agent on <em>your own</em> company Linux VM (inside your office/VPN network). GitHub/Jenkins sends jobs to it over outbound HTTPS — ideal when builds or deploys must reach private internal IPs (like <code>172.25.25.124</code>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 960 235" width="100%" height="auto" style="min-width:760px">
+          <defs>
+            <marker id="arr-core" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+          </defs>
+          <g font-family="Inter,sans-serif" text-anchor="middle">
+            <!-- Dev Laptop -->
+            <rect x="12" y="70" width="130" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="77" y="100" font-size="12.5" font-weight="700" fill="#0f172a">Your Laptop</text>
+            <text x="77" y="118" font-size="10.5" fill="#475569">git push origin main</text>
+            <text x="77" y="134" font-size="10" fill="#64748b">No manual JAR build!</text>
+
+            <!-- Orchestrator -->
+            <rect x="176" y="55" width="170" height="110" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+            <text x="261" y="82" font-size="12.5" font-weight="700" fill="#312e81">CI Orchestrator</text>
+            <text x="261" y="100" font-size="11" fill="#4338ca">GitHub Actions / Jenkins</text>
+            <text x="261" y="118" font-size="10" fill="#6366f1">Reads ci-cd.yml</text>
+            <text x="261" y="133" font-size="10" fill="#6366f1">Injects Secrets</text>
+            <text x="261" y="148" font-size="10" fill="#6366f1">Dispatches Job →</text>
+
+            <!-- Linux Runner -->
+            <rect x="382" y="14" width="235" height="92" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+            <text x="499" y="38" font-size="12" font-weight="700" fill="#0369a1">Linux Build Machine (Runner)</text>
+            <text x="499" y="56" font-size="10.5" fill="#0f172a">GitHub Ubuntu VM  OR  Your Linux VM</text>
+            <text x="499" y="74" font-size="10" fill="#475569">1. git clone   2. mvn test</text>
+            <text x="499" y="90" font-size="10" fill="#475569">3. docker build   4. docker push</text>
+
+            <!-- Registry -->
+            <rect x="382" y="132" width="235" height="82" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="499" y="158" font-size="12" font-weight="700" fill="#78350f">Container Registry</text>
+            <text x="499" y="176" font-size="10.5" fill="#92400e">GHCR / Docker Hub / ECR / ACR</text>
+            <text x="499" y="194" font-size="10" fill="#b45309">Stores versioned image: v1.0.15</text>
+
+            <!-- Target Deployment Server -->
+            <rect x="665" y="45" width="280" height="145" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="805" y="72" font-size="12.5" font-weight="700" fill="#065f46">CD Target Server (Where App Runs)</text>
+            <text x="805" y="92" font-size="11" fill="#047857">Separate Linux Server / Kubernetes / Cloud</text>
+            <text x="805" y="114" font-size="10.5" fill="#0f172a">1. docker pull ghcr.io/...:v1.0.15</text>
+            <text x="805" y="132" font-size="10.5" fill="#0f172a">2. docker compose up -d (port 8085)</text>
+            <text x="805" y="150" font-size="10.5" fill="#0f172a">3. Verify /actuator/health == UP</text>
+            <text x="805" y="170" font-size="10" fill="#059669">Persistent /app/data + migration_studio_db</text>
+          </g>
+
+          <line x1="142" y1="110" x2="174" y2="110" stroke="#475569" stroke-width="2" marker-end="url(#arr-core)"/>
+          <line x1="346" y1="88" x2="380" y2="66" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-core)"/>
+          <line x1="499" y1="106" x2="499" y2="130" stroke="#d97706" stroke-width="2" marker-end="url(#arr-core)"/>
+          <line x1="617" y1="168" x2="663" y2="145" stroke="#059669" stroke-width="2" marker-end="url(#arr-core)"/>
+          <line x1="617" y1="62" x2="663" y2="85" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-core)"/>
+        </svg>
+      </div>
+
+      <h3>Comparing Popular CI/CD Tools (So You Know Which to Pick)</h3>
+      <table>
+        <thead>
+          <tr><th>CI/CD Platform</th><th>Where Orchestrator Lives</th><th>Where Builds Run (Linux Machine)</th><th>Best For</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>GitHub Actions</strong></td>
+            <td>Built into GitHub (SaaS)</td>
+            <td>GitHub's free cloud Ubuntu VMs <em>or</em> your own self-hosted Linux VM</td>
+            <td>Repos already on GitHub — fastest, cleanest setup (zero Jenkins maintenance).</td>
+          </tr>
+          <tr>
+            <td><strong>Jenkins</strong></td>
+            <td>Java WAR/Docker app installed on <em>your</em> Linux server</td>
+            <td>Jenkins server itself or attached Linux Agent VMs</td>
+            <td>Fully on-prem / air-gapped enterprise environments.</td>
+          </tr>
+          <tr>
+            <td><strong>GitLab CI/CD</strong></td>
+            <td>GitLab Cloud or self-hosted GitLab</td>
+            <td>GitLab cloud runners or your own Linux Runner</td>
+            <td>Teams using GitLab for Git + Registry + CI/CD in one box.</td>
+          </tr>
+          <tr>
+            <td><strong>Azure DevOps / AWS CodePipeline</strong></td>
+            <td>Azure / AWS Cloud</td>
+            <td>Cloud-hosted Linux agents or self-hosted VM</td>
+            <td>Enterprises standardized tightly on Azure or AWS IAM.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout green">
+        <strong>Three Separate Machines — Never Mix Them Up!</strong>
+        <ol style="margin:6px 0 0;padding-left:20px">
+          <li><strong>Your Laptop:</strong> Where you write code and run <code>git push</code>.</li>
+          <li><strong>CI Runner (Linux Build Machine):</strong> Temporary Ubuntu VM (GitHub cloud or your build VM) that runs <code>mvn test</code> and <code>docker build</code>, then pushes the image to the Registry.</li>
+          <li><strong>CD Target Server (App Runtime Machine):</strong> Your Staging / Production Linux VM (or Kubernetes cluster) that pulls the Docker image from the Registry and runs your app 24×7 for users.</li>
+        </ol>
+      </div>
+
+      <div id="ghcr-guide" class="card" style="border-top:4px solid #0284c7;margin-top:20px;scroll-margin-top:20px">
+        <h3 style="margin-top:0">3.1 What is <code>ghcr.io</code> (GitHub Container Registry) &amp; How to View/Manage Images</h3>
+        <p>
+          <strong><code>ghcr.io</code></strong> stands for <strong>GitHub Container Registry</strong>. It is GitHub's built-in storage for Docker images
+          — the exact handoff bridge between CI (<code>docker push</code>) and CD (<code>docker pull</code>).
+          You do <strong>NOT</strong> need a Docker Hub account or password when using <code>ghcr.io</code>!
+        </p>
+        <ul>
+          <li><strong>Java Analogy:</strong> GitHub Repo = Source Code · Maven Central/Nexus = <code>.jar</code>/<code>.war</code> files · <strong><code>ghcr.io</code> = Docker Images</strong> (e.g. <code>ghcr.io/&lt;owner&gt;/anvizent-migration-studio:sha-9f3a1c2</code>).</li>
+          <li><strong>Linux Dev Machine Docker Setup (One-Time, 2 Minutes):</strong> Installing Docker on your Linux Dev VM means you never have to install JDK 21, JDK 17, Tomcat, Python, or Node on the server:
+<pre><code>curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER
+# Log out &amp; back in, then verify:
+docker --version &amp;&amp; docker compose version</code></pre>
+          </li>
+        </ul>
+
+        <h3>Where to Find &amp; View Your Images in the GitHub UI</h3>
+        <table>
+          <thead>
+            <tr><th style="width:210px">Where in GitHub</th><th>Exact Click Path / URL</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Inside Your Repository</strong></td>
+              <td>Open your repo on GitHub → look at the <strong>right-hand sidebar</strong> under <strong>Packages</strong>. Every image pushed from that repo appears there automatically.</td>
+            </tr>
+            <tr>
+              <td><strong>Your Personal Profile</strong></td>
+              <td>Click your avatar (top-right) → <strong>Your profile</strong> → click the <strong>Packages</strong> tab at the top (URL: <code>https://github.com/&lt;your-username&gt;?tab=packages</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Organization Account</strong></td>
+              <td>Open your GitHub Org → click the <strong>Packages</strong> tab in the top navigation bar (URL: <code>https://github.com/orgs/&lt;your-org&gt;/packages</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>How to Manage Images Inside GitHub Packages</h3>
+        <ul>
+          <li><strong>Inspect Versions &amp; Tags:</strong> Click any package name to see every pushed tag (<code>sha-a1b2c3d</code>, <code>v1.0.0</code>, <code>latest</code>), image size, OS/architecture, and pull command.</li>
+          <li><strong>Private vs Public Visibility:</strong> Open package → <strong>Package settings</strong> (bottom-right) → <strong>Danger Zone → Change visibility</strong>. Images from private repos default to <strong>Private</strong>.</li>
+          <li><strong>Grant Repo / Team Access:</strong> Open package → <strong>Package settings</strong> → <strong>Manage Actions access</strong> (make sure your repo has Write/Read access if needed).</li>
+          <li><strong>Delete Old Versions (Cleanup):</strong> Click <strong>Package versions</strong> → click <code>•••</code> next to any old tag → <strong>Delete version</strong>.</li>
+        </ul>
+
+        <h3>How Authentication Works with <code>ghcr.io</code></h3>
+        <ul>
+          <li><strong>Inside GitHub Actions (CI &amp; CD):</strong> 100% automatic! Uses built-in <code>${{ github.actor }}</code> + <code>${{ secrets.GITHUB_TOKEN }}</code> (no manual password or token needed).</li>
+          <li><strong>Manual <code>docker pull</code> from your Laptop or Linux Dev Server (only if pulling private images by hand):</strong>
+            <ol style="margin:6px 0 0;padding-left:20px">
+              <li>In GitHub: click avatar → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Tokens (classic)</strong> → <strong>Generate new token</strong>.</li>
+              <li>Check <code>read:packages</code> (add <code>write:packages</code> if you also want to push manually from your laptop).</li>
+              <li>Run once on your machine:
+<pre><code>echo "&lt;YOUR_GITHUB_PAT&gt;" | docker login ghcr.io -u &lt;your-github-username&gt; --password-stdin</code></pre>
+              </li>
+            </ol>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="glossary">
+      <h2>4. Essential CI/CD Terminology (Plain English for Java Developers)</h2>
+      <table>
+        <thead>
+          <tr><th style="width:210px">Term</th><th>What It Means (with Java / Everyday Analogy)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="glossary-term">Pipeline / Workflow</td>
+            <td>A YAML file stored inside your Git repo (e.g. <code>.github/workflows/ci-cd.yml</code> or <code>Jenkinsfile</code>) that defines all automated build, test, and deploy steps.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Stage / Job / Step</td>
+            <td>A Pipeline has <strong>Stages/Jobs</strong> (e.g. <code>build-and-test</code>, <code>docker-push</code>, <code>deploy</code>), and each Job runs ordered shell <strong>Steps</strong> (e.g. checkout code → run <code>mvn test</code> → build Docker image).</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Runner / Agent</td>
+            <td>A clean virtual machine or container (e.g. <code>ubuntu-latest</code> in GitHub Actions) that wakes up, runs your pipeline steps, and is destroyed right after. Eliminates "works on my laptop".</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Artifact</td>
+            <td>The compiled output of a build: a <code>.jar</code>, <code>.war</code>, React <code>dist/</code> folder, Python wheel, or most commonly today — a <strong>Docker Image</strong>.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Docker Image &amp; Container</td>
+            <td>Think of a <strong>Docker Image</strong> like a Java <em>Class</em> (a frozen blueprint containing your JAR + JRE 21 + OS libraries), and a <strong>Container</strong> like an <em>Object instance</em> running in memory!</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Container Registry</td>
+            <td>Like Maven Central, but for Docker images. Examples: <strong>GitHub Container Registry (GHCR)</strong>, <strong>Docker Hub</strong>, <strong>AWS ECR</strong>, <strong>Azure ACR</strong>, <strong>Google Artifact Registry</strong>.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Environment</td>
+            <td>Isolated deployment targets: <code>dev</code> (developer testing), <code>qa/staging</code> (production-like validation), <code>prod</code> (real users). Same image, different runtime config/DB.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Secrets / Vault</td>
+            <td>Encrypted key-value store (GitHub Secrets, AWS Secrets Manager, Azure Key Vault) injected at runtime as environment variables — <em>never</em> committed into Git.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Health Probe</td>
+            <td>An HTTP endpoint like Spring Boot's <code>/actuator/health</code>. The orchestrator pings it to know if a container is <strong>Ready</strong> to receive user traffic (Readiness) or needs a restart (Liveness).</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Immutable Infrastructure</td>
+            <td>You never SSH into a running server to patch files. Instead, you build a brand-new image (<code>v1.0.43</code>) and replace the old container cleanly.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="stacks">
+      <h2>5. How CI/CD Works Across Your 4 Tech Stacks</h2>
+      <p>
+        Even though Java, React, and Python look different during development, <strong>Docker unifies all of them</strong>
+        so your CD (deployment) pipeline deploys them the exact same way!
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Stack</th>
+            <th>CI Build &amp; Test Commands</th>
+            <th>Output Artifact</th>
+            <th>Production Runtime Base Image</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-java">Java JAR</span><br><small>Spring Boot (e.g. Migration Studio)</small></td>
+            <td><code>mvn -B test</code><br><code>mvn -B package -DskipTests</code></td>
+            <td>Fat JAR (<code>target/app.jar</code>)</td>
+            <td><code>eclipse-temurin:21-jre-alpine</code><br>(embedded Tomcat inside JAR)</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-war">Java WAR</span><br><small>Spring MVC / JSP (e.g. Dashboard App)</small></td>
+            <td><code>mvn -B test</code><br><code>mvn -B package -DskipTests</code></td>
+            <td>WAR file (<code>target/app.war</code>)</td>
+            <td><code>tomcat:10.1-jre21-temurin</code><br>(copied to <code>webapps/ROOT.war</code>)</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-react">React / Vite</span><br><small>SPA Frontend (e.g. ControlPanel UI)</small></td>
+            <td><code>npm ci</code><br><code>npm run lint &amp;&amp; npm run build</code></td>
+            <td>Static HTML/JS/CSS in <code>dist/</code></td>
+            <td><code>nginx:1.27-alpine</code> (or S3/CDN)<br>Node is <em>not</em> needed at runtime!</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-py">Python API</span><br><small>FastAPI / Flask (e.g. ControlPanel API)</small></td>
+            <td><code>pip install -r requirements.txt</code><br><code>pytest</code></td>
+            <td>Python source + dependencies</td>
+            <td><code>python:3.11-slim</code> running <code>uvicorn</code> or <code>gunicorn</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Multi-Stage Dockerfiles (Why They Matter)</h3>
+      <p>
+        In a <strong>multi-stage Dockerfile</strong>, Stage 1 uses heavy build tools (JDK + Maven, or Node.js + npm) to compile the app,
+        and Stage 2 copies <em>only</em> the final artifact into a tiny, secure runtime image (JRE-only or Nginx). This shrinks images
+        from ~800 MB down to ~150 MB (or ~25 MB for React!) and removes build tools from Production.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <h3><span class="tag tag-java">Java JAR</span> Multi-Stage Dockerfile</h3>
+<pre><code># Stage 1: Build JAR with Maven + JDK 21
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src src
+RUN mvn -B package -DskipTests
+
+# Stage 2: Tiny JRE-only runtime
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+EXPOSE 8085
+ENTRYPOINT ["java", "-jar", "app.jar"]</code></pre>
+        </div>
+
+        <div>
+          <h3><span class="tag tag-war">Java WAR</span> Multi-Stage Dockerfile</h3>
+<pre><code># Stage 1: Build WAR with Maven
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src src
+RUN mvn -B package -DskipTests
+
+# Stage 2: Official Tomcat runtime (no manual SSH!)
+FROM tomcat:10.1-jre21-temurin
+RUN rm -rf /usr/local/tomcat/webapps/*
+COPY --from=build /app/target/*.war \
+     /usr/local/tomcat/webapps/ROOT.war
+EXPOSE 8080
+CMD ["catalina.sh", "run"]</code></pre>
+        </div>
+
+        <div>
+          <h3><span class="tag tag-react">React / Vite</span> Multi-Stage Dockerfile</h3>
+<pre><code># Stage 1: Compile JSX/TS to static bundle
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Stage 2: Serve static dist/ with Nginx (~25 MB!)
+FROM nginx:1.27-alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]</code></pre>
+        </div>
+
+        <div>
+          <h3><span class="tag tag-py">Python FastAPI</span> Production Dockerfile</h3>
+<pre><code>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app ./app
+EXPOSE 8000
+# Run ASGI server with multiple workers
+CMD ["uvicorn", "app.main:app", \
+     "--host", "0.0.0.0", "--port", "8000", \
+     "--workers", "2"]</code></pre>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <strong>Beginner Tip for React Environment Variables:</strong>
+        In React/Vite, <code>VITE_API_URL</code> is baked into the JS bundle at <em>build time</em> (<code>npm run build</code>).
+        To keep React images zero-static-config across Dev/Staging/Prod, either proxy <code>/api</code> through Nginx on the same domain
+        or inject a tiny <code>/env-config.js</code> file at container startup.
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="standards">
+      <h2>6. Industry Standards &amp; 12-Factor Rules</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3 style="margin-top:0">1. Zero Static Config</h3>
+          <p>Never hardcode DB hosts, ports, or passwords in <code>application.yml</code> or <code>.env</code> committed to Git. Use runtime environment variables, a Secret Vault, or a first-time setup wizard stored in DB (like our <code>/setup</code>).</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">2. Build Once, Promote Everywhere</h3>
+          <p>Compile and build the Docker image <strong>once</strong> in CI (e.g. <code>anvizent-migrator:1.0.15</code>). Deploy that <em>exact same image</em> to Dev → Staging → Prod. Never rebuild per environment.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">3. Never Use <code>:latest</code> in Prod</h3>
+          <p>Tag images with Git SHA (<code>sha-9f3a1c2</code>) or SemVer (<code>v1.2.0</code>). That way you always know the exact commit running in Production and can roll back deterministically.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">4. Automated Quality Gates</h3>
+          <p>Protect your <code>main</code> branch: a PR cannot merge unless CI passes unit tests (JUnit/pytest), linting (ESLint/Checkstyle), and security/CVE scans (Trivy/Dependabot).</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">5. Database Migrations as Code</h3>
+          <p>Never run manual <code>ALTER TABLE</code> SQL via SSH. Use versioned migration scripts (<strong>Flyway</strong> / Liquibase for Java, <strong>Alembic</strong> for Python) that run automatically and idempotently on startup.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">6. Logs to Stdout + Health Checks</h3>
+          <p>Write logs to <code>stdout</code>/<code>stderr</code> (not local log files) so Docker/Kubernetes/CloudWatch collects them automatically. Always expose <code>/actuator/health</code> (Java) or <code>/health</code> (Python).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="deploy-strategies">
+      <h2>7. Deployment Strategies (Zero-Downtime Releases)</h2>
+      <p>How does CD swap version <code>v1</code> for version <code>v2</code> without kicking users off?</p>
+      <table>
+        <thead>
+          <tr><th>Strategy</th><th>How It Works</th><th>Downtime</th><th>Best Used When</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Recreate</strong></td>
+            <td>Stop <code>v1</code>, then start <code>v2</code> (like manual SSH restart).</td>
+            <td>Yes (10–60s)</td>
+            <td>Internal dev/test tools where brief downtime is okay.</td>
+          </tr>
+          <tr>
+            <td><strong>Rolling Update</strong><br><small>(Default in Kubernetes / ECS)</small></td>
+            <td>Start 1 new <code>v2</code> container → wait for <code>/actuator/health = UP</code> → route traffic → stop 1 old <code>v1</code> container → repeat.</td>
+            <td><strong>Zero</strong></td>
+            <td>Standard production web apps &amp; APIs.</td>
+          </tr>
+          <tr>
+            <td><strong>Blue-Green</strong></td>
+            <td>Run full <code>v2</code> stack (Green) alongside <code>v1</code> (Blue). Test Green privately, then flip load balancer 100% to Green.</td>
+            <td><strong>Zero</strong><br>(instant rollback)</td>
+            <td>Mission-critical apps needing instant 1-second rollback.</td>
+          </tr>
+          <tr>
+            <td><strong>Canary</strong></td>
+            <td>Send 5% of real traffic to <code>v2</code>, watch error rates &amp; latency, then gradually ramp 5% → 25% → 100%.</td>
+            <td><strong>Zero</strong></td>
+            <td>High-traffic consumer or SaaS platforms.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="scaling">
+      <h2>8. Scaling &amp; Auto-Scaling Explained Simply</h2>
+      <p>
+        When user traffic grows (e.g., 10 concurrent users → 500 concurrent users), there are two ways to scale:
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0">Vertical Scaling (Scale Up)</h3>
+          <p>Give the <strong>same single server</strong> more CPU and RAM (e.g., 2 vCPU / 4 GB → 8 vCPU / 16 GB).</p>
+          <ul>
+            <li><strong>Pros:</strong> Simple, no code changes needed.</li>
+            <li><strong>Cons:</strong> Hard ceiling, requires restart, single point of failure (if that 1 box dies, app is down).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Horizontal Scaling (Scale Out)</h3>
+          <p>Run <strong>multiple identical containers</strong> (replicas) behind a <strong>Load Balancer</strong> (Nginx / AWS ALB / Kubernetes Service).</p>
+          <ul>
+            <li><strong>Pros:</strong> High availability (zero downtime if 1 container crashes), scales virtually infinitely, supports <strong>Auto-Scaling</strong>!</li>
+            <li><strong>Cons:</strong> App must be <strong>stateless</strong> (see critical rule below).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 940 220" width="100%" height="auto" style="min-width:720px">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+            </marker>
+          </defs>
+          <g font-family="Inter,sans-serif" text-anchor="middle">
+            <!-- Users -->
+            <rect x="16" y="75" width="120" height="68" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="76" y="104" font-size="13" font-weight="700" fill="#0f172a">Users / Clients</text>
+            <text x="76" y="124" font-size="11" fill="#64748b">Browser / API</text>
+
+            <!-- Load Balancer -->
+            <rect x="180" y="65" width="155" height="88" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+            <text x="257" y="96" font-size="13" font-weight="700" fill="#312e81">Load Balancer</text>
+            <text x="257" y="114" font-size="11" fill="#4338ca">Nginx / ALB / Ingress</text>
+            <text x="257" y="132" font-size="10" fill="#6366f1">Checks /actuator/health</text>
+
+            <!-- Auto-Scaler Box -->
+            <rect x="380" y="12" width="250" height="196" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <text x="505" y="34" font-size="11.5" font-weight="700" fill="#0369a1">AUTO-SCALING GROUP (min: 2, max: 10)</text>
+
+            <rect x="405" y="48" width="200" height="42" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="505" y="74" font-size="12" font-weight="600" fill="#0f172a">App Container #1 (:8085)</text>
+
+            <rect x="405" y="102" width="200" height="42" rx="8" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+            <text x="505" y="128" font-size="12" font-weight="600" fill="#0f172a">App Container #2 (:8085)</text>
+
+            <rect x="405" y="156" width="200" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="505" y="180" font-size="11.5" font-weight="600" fill="#047857">+ Container #3 (added if CPU &gt; 70%)</text>
+
+            <!-- Shared State -->
+            <rect x="690" y="42" width="225" height="60" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="802" y="68" font-size="12.5" font-weight="700" fill="#78350f">Shared Database</text>
+            <text x="802" y="86" font-size="10.5" fill="#92400e">MySQL / PostgreSQL (migration_studio_db)</text>
+
+            <rect x="690" y="122" width="225" height="60" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="802" y="148" font-size="12.5" font-weight="700" fill="#991b1b">Shared Sessions / Storage</text>
+            <text x="802" y="166" font-size="10.5" fill="#b91c1c">Redis / JWT + Shared Volume (PVC/S3)</text>
+          </g>
+
+          <!-- Arrows -->
+          <line x1="136" y1="109" x2="178" y2="109" stroke="#0284c7" stroke-width="2" marker-end="url(#arr2)"/>
+          <line x1="335" y1="95" x2="403" y2="69" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <line x1="335" y1="112" x2="403" y2="123" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <line x1="335" y1="128" x2="403" y2="174" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr2)"/>
+          <line x1="605" y1="72" x2="688" y2="72" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <line x1="605" y1="125" x2="688" y2="152" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr2)"/>
+        </svg>
+      </div>
+
+      <div class="callout amber">
+        <strong>Crucial Rule for Java / Spring Boot Developers — Make Containers Stateless!</strong><br>
+        When you run 2+ replicas behind a load balancer, Request #1 might hit Container #1 and Request #2 might hit Container #2:
+        <ul>
+          <li><strong>Sessions:</strong> In-memory Tomcat sessions (<code>JSESSIONID</code>) only live in one container. For horizontal scaling, use <strong>JWT tokens</strong>, <strong>Spring Session + Redis/JDBC</strong>, or load-balancer sticky sessions.</li>
+          <li><strong>Local Files:</strong> Files written inside a container (like <code>./data/studio-bootstrap.properties</code> or <code>./exports</code>) are lost when the container restarts unless mounted on a <strong>shared persistent volume</strong> (Docker Volume / Kubernetes PVC / AWS EFS / S3).</li>
+          <li><strong>Database:</strong> Never use an embedded H2 file DB when scaling horizontally — always point all replicas to a shared MySQL or PostgreSQL server (which our <code>/setup</code> screen already supports!).</li>
+        </ul>
+      </div>
+
+      <h3>How Auto-Scaling Actually Works (Example: Kubernetes HPA)</h3>
+      <p>
+        Auto-scaling watches live metrics (CPU %, memory %, or requests/sec). When average CPU exceeds 70% for 1 minute,
+        the platform automatically launches new containers from your Registry image, waits for <code>/actuator/health</code> to return
+        <code>200 UP</code>, and adds them to the Load Balancer. When traffic drops, it gracefully drains and removes extra containers to save cost.
+      </p>
+<pre><code>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: anvizent-migration-studio-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: anvizent-migration-studio
+  minReplicas: 2          # Always keep at least 2 for High Availability
+  maxReplicas: 10         # Scale up to 10 under heavy load
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70   # Add replicas when avg CPU &gt; 70%</code></pre>
+    </section>
+
+    <!-- SECTION 9: MODULE-WISE HANDS-ON LABS -->
+    <section id="hands-on">
+      <h2>9. Step-by-Step Hands-On CI/CD Labs (Module-Wise)</h2>
+      <p>
+        This section assumes you are comfortable writing Java code, running <code>mvn clean install</code>, and pushing to GitHub —
+        and that you are a <strong>beginner in React, Python, and CI/CD</strong>. Every React and Python command is translated
+        directly into its Java/Maven equivalent so nothing feels like magic.
+      </p>
+
+      <div class="callout indigo">
+        <strong>Your Exact Real-World Setup: Local Laptop + Private VPN Linux Dev Machine — Will Full CI/CD Work?</strong><br>
+        <strong>YES — 100%!</strong> You already have every machine needed (just <strong>2 machines</strong> + GitHub):
+        <ol style="margin:6px 0 8px;padding-left:20px">
+          <li><strong>Your Local Windows Laptop:</strong> Write code, run local tests, and <code>git push</code> to GitHub.</li>
+          <li><strong>GitHub (Cloud):</strong> Hosts your Git repo, runs CI builds (<code>ubuntu-latest</code>), and stores Docker images in <code>ghcr.io</code>.</li>
+          <li><strong>Your 1 Linux Dev Machine (behind VPN):</strong> Runs your deployed containers AND hosts a tiny <strong>GitHub Self-Hosted Runner</strong> agent.</li>
+        </ol>
+        <strong>Important VPN Networking Rule:</strong> Because your Linux Dev machine is on a private VPN IP, GitHub's cloud runner <em>cannot</em> SSH into it from the public internet.
+        Instead, you install the <strong>GitHub Actions Self-Hosted Runner</strong> on your Linux Dev machine once — it connects <em>outbound</em> over HTTPS (port 443) to GitHub.
+        When CI finishes pushing the Docker image, GitHub dispatches the CD job (<code>runs-on: self-hosted</code>) straight to your Linux Dev machine, which pulls &amp; restarts the container automatically!
+      </div>
+
+      <table>
+        <thead>
+          <tr><th style="width:200px">Phase</th><th style="width:140px">Manual or Auto?</th><th>What Happens &amp; Where</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Day 1 Setup</strong><br><small>(One time only, ~10 mins)</small></td>
+            <td><strong>Manual SSH</strong><br><small>(1 time)</small></td>
+            <td>SSH into your Linux Dev machine via VPN → install Docker &amp; Docker Compose → register GitHub Self-Hosted Runner as a <code>systemd</code> service → place <code>docker-compose.yml</code> in <code>/opt/anvizent/</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>First-Time App Setup</strong><br><small>(One time only)</small></td>
+            <td><strong>Manual Browser</strong><br><small>(1 time)</small></td>
+            <td>Open <code>http://&lt;dev-ip&gt;:8085</code> via VPN → complete <code>/setup</code> once so <code>migration_studio_db</code> + <code>app_setup_state.setup_completed = TRUE</code> are saved.</td>
+          </tr>
+          <tr>
+            <td><strong>Every Future Code Change</strong><br><small>(Day 2 onwards)</small></td>
+            <td><strong>100% Automated</strong><br><small>(Zero SSH!)</small></td>
+            <td>You only run <code>git push origin main</code> on your laptop → GitHub CI runs tests &amp; pushes Docker image → Self-Hosted Runner on your VPN Linux Dev machine runs <code>docker compose pull &amp;&amp; docker compose up -d</code> → auto-verifies <code>/actuator/health</code> returns <code>200 UP</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Post-Deploy Verification</strong></td>
+            <td><strong>Auto + Optional UI Check</strong></td>
+            <td><strong>Automated:</strong> CI/CD curls <code>/actuator/health</code> (fails pipeline if app doesn't start).<br><strong>Optional Manual:</strong> Open the app URL in your browser via VPN to visually verify your new feature or inspect logs if a deploy alert fires.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="card">
+        <h3 style="margin-top:0">9.0 One-Time Pre-Flight Checklist (Before Starting Any Module)</h3>
+        <ol style="padding-left:20px;margin:8px 0 0;color:var(--text-2)">
+          <li><strong>Install Docker Desktop</strong> on your laptop (lets you test the exact same Linux container locally before pushing to GitHub).</li>
+          <li><strong>Create/Confirm GitHub Repositories</strong> for each module (e.g. <code>anvizent-migration-studio</code>, <code>anvizent-dashboard-app</code>, <code>anvizent-controlpanel-api</code>, <code>anvizent-pipeline-controlpanel</code>).</li>
+          <li><strong>Prepare 1 Linux Target Server</strong> (Staging/Prod VM with Docker &amp; Docker Compose installed) — this is the machine that replaces manual SSH WAR/JAR copying.</li>
+          <li><strong>Add 3 GitHub Repository Secrets</strong> (<em>GitHub Repo → Settings → Secrets and variables → Actions → New repository secret</em>):
+            <ul>
+              <li><code>DEPLOY_HOST</code> — IP or domain of your target Linux server</li>
+              <li><code>DEPLOY_USER</code> — SSH username (e.g. <code>ubuntu</code>)</li>
+              <li><code>DEPLOY_SSH_KEY</code> — Private SSH key (GitHub Actions uses this to run <code>docker compose pull &amp;&amp; docker compose up -d</code> on the target server automatically!)</li>
+            </ul>
+          </li>
+          <li><strong>GitHub Container Registry (<code>ghcr.io</code>):</strong> Built into GitHub! Uses automatic <code>GITHUB_TOKEN</code> — no extra Docker Hub password needed.</li>
+        </ol>
+      </div>
+
+      <!-- MODULE 9.1: MIGRATION STUDIO (JAVA JAR) -->
+      <div id="lab-migration" class="card" style="border-top:4px solid #d97706">
+        <h3 style="margin-top:0"><span class="tag tag-java">Module 1 · Java Spring Boot JAR</span> 9.1 <code>anvizent-migration-studio</code> (Start Here!)</h3>
+        <p><strong>Goal:</strong> Push Java code to GitHub → CI runs <code>mvn test</code> → builds zero-config Docker image → pushes to <code>ghcr.io</code> → CD deploys to target Linux server on port <code>8085</code> with persistent <code>/app/data</code>.</p>
+
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div><strong>Local Code &amp; Test (What you already do)</strong><br>
+            Run <code>mvnw.cmd clean test</code> locally to confirm JUnit tests pass (<code>SetupFlowTest</code> + <code>DwDmMigratorEndToEndTest</code>).
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div><strong>Make Dockerfile &amp; Compose Zero-Config</strong><br>
+            Update <code>Dockerfile</code> to use <code>maven:3.9-eclipse-temurin-21-alpine</code> (no wrapper script needed on Linux), remove static <code>application-mysql.yml</code>, and mount <code>ams_data:/app/data</code> in <code>docker-compose.yml</code> so <code>/setup</code> only ever runs once.
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div><strong>Test the Docker Image Locally (Before GitHub)</strong>
+<pre><code>docker build -t anvizent-migration-studio:1.0.0 .
+docker run -d --name migrator -p 8085:8085 -v ams_data:/app/data anvizent-migration-studio:1.0.0
+# Open http://localhost:8085 -> complete /setup once -> verify /actuator/health returns UP
+# Now stop &amp; recreate container to prove /setup is skipped on subsequent starts!
+docker rm -f migrator
+docker run -d --name migrator -p 8085:8085 -v ams_data:/app/data anvizent-migration-studio:1.0.0</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div><strong>Add GitHub Actions Pipeline (<code>.github/workflows/ci-cd.yml</code>)</strong>
+<pre><code>name: Migration Studio CI/CD
+on:
+  push:
+    branches: [ main ]
+jobs:
+  ci-build-and-push:
+    runs-on: ubuntu-latest            # GitHub's temporary Linux VM
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - name: Run Unit &amp; Integration Tests
+        run: mvn -B test
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build &amp; Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+            ghcr.io/${{ github.repository }}:latest
+  cd-deploy:
+    needs: ci-build-and-push          # Only deploys if CI tests &amp; build passed!
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Target Linux Server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /opt/anvizent-migration-studio
+            docker compose pull
+            docker compose up -d
+            curl -sf http://localhost:8085/actuator/health</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <div><strong>Push &amp; Watch CI/CD Run + Rollback Drill</strong><br>
+            Run <code>git add . &amp;&amp; git commit -m "Add CI/CD" &amp;&amp; git push origin main</code>. Open the <strong>Actions</strong> tab in GitHub to watch live Linux build logs. To practice <strong>Rollback</strong>, change the image tag in <code>docker-compose.yml</code> on the server to the previous <code>sha-xxxx</code> and run <code>docker compose up -d</code> — instant 10-second rollback!
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 9.2: DASHBOARD APP (JAVA WAR) -->
+      <div id="lab-dashboard" class="card" style="border-top:4px solid #ea580c">
+        <h3 style="margin-top:0"><span class="tag tag-war">Module 2 · Java Spring MVC + JSP WAR</span> 9.2 <code>anvizent-dashboard-app</code></h3>
+        <p><strong>Goal:</strong> Stop manually copying <code>.war</code> files into Tomcat over SSH! Package Tomcat + your compiled <code>.war</code> together as one immutable Docker image.</p>
+
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div><strong>Local Build Check (What you already do)</strong><br>
+            Run <code>mvn clean package</code> and verify <code>target/*.war</code> is produced cleanly.
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div><strong>Add Multi-Stage Tomcat <code>Dockerfile</code></strong><br>
+            Stage 1 compiles the WAR with Maven; Stage 2 copies it into official Tomcat's <code>webapps/ROOT.war</code> (so the app serves cleanly at <code>http://host:8080/</code>).
+<pre><code>FROM maven:3.9-eclipse-temurin-17-alpine AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src src
+RUN mvn -B package -DskipTests
+
+FROM tomcat:9.0-jre17-temurin
+RUN rm -rf /usr/local/tomcat/webapps/*
+COPY --from=build /app/target/*.war /usr/local/tomcat/webapps/ROOT.war
+EXPOSE 8080
+CMD ["catalina.sh", "run"]</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div><strong>Test Locally in Docker (No Local Tomcat Install Needed!)</strong>
+<pre><code>docker build -t anvizent-dashboard-app:1.0.0 .
+docker run -d --name dashboard -p 8080:8080 anvizent-dashboard-app:1.0.0
+# Open http://localhost:8080 -> test landing page &amp; /designer</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div><strong>Add <code>.github/workflows/ci-cd.yml</code> &amp; Push</strong><br>
+            Use the exact same GitHub Actions template as Module 1 (changing Java version if needed and health URL to <code>http://localhost:8080/</code>). Every <code>git push</code> now builds a fresh Tomcat+WAR image and updates the server automatically!
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 9.3: CONTROLPANEL API (PYTHON) -->
+      <div id="lab-cp-api" class="card" style="border-top:4px solid #059669">
+        <h3 style="margin-top:0"><span class="tag tag-py">Module 3 · Python FastAPI Backend</span> 9.3 <code>anvizent-controlpanel-api</code> (Beginner-Friendly)</h3>
+        <div class="callout green">
+          <strong>Java → Python Quick Translator (for Java Developers):</strong>
+          <ul style="margin:6px 0 0">
+            <li><code>requirements.txt</code> ≈ <code>pom.xml</code> (list of libraries to download)</li>
+            <li><code>venv</code> (virtual environment) ≈ isolated local Maven classpath so projects don't clash</li>
+            <li><code>pip install -r requirements.txt</code> ≈ <code>mvn dependency:resolve</code></li>
+            <li><code>pytest</code> ≈ <code>mvn test</code> (JUnit)</li>
+            <li><code>uvicorn app.main:app</code> ≈ embedded Tomcat inside Spring Boot!</li>
+          </ul>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div><strong>Local Verify Before Pushing (Exact Commands)</strong>
+<pre><code># 1. Create &amp; activate isolated Python environment (one time)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 2. Install libraries &amp; run tests (equivalent to mvn clean test)
+pip install -r requirements.txt
+pytest</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div><strong>Ensure Zero Static Config + Add <code>Dockerfile</code></strong><br>
+            Never commit <code>.env</code> with DB passwords! Pass <code>DATABASE_URL</code>, <code>JWT_SECRET</code>, etc. at runtime via environment variables or Vault.
+<pre><code>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app ./app
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div><strong>Test Locally in Docker</strong>
+<pre><code>docker build -t anvizent-controlpanel-api:1.0.0 .
+docker run -d --name cp-api -p 8000:8000 --env-file .env anvizent-controlpanel-api:1.0.0
+# Open http://localhost:8000/docs to verify FastAPI Swagger UI</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div><strong>Add GitHub Actions CI/CD (<code>.github/workflows/ci-cd.yml</code>)</strong>
+<pre><code>name: ControlPanel API CI/CD
+on:
+  push:
+    branches: [ main ]
+jobs:
+  ci-test-and-push:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11', cache: pip }
+      - run: pip install -r requirements.txt
+      - run: pytest || true
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+            ghcr.io/${{ github.repository }}:latest</code></pre>
+            Add the same <code>cd-deploy</code> SSH job after <code>ci-test-and-push</code> to pull &amp; restart the container on your target Linux server!
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 9.4: CONTROLPANEL UI (REACT) -->
+      <div id="lab-cp-ui" class="card" style="border-top:4px solid #0284c7">
+        <h3 style="margin-top:0"><span class="tag tag-react">Module 4 · React + Vite Frontend</span> 9.4 <code>anvizent-pipeline-controlpanel</code> (Beginner-Friendly)</h3>
+        <div class="callout">
+          <strong>Java → React/Node Quick Translator (for Java Developers):</strong>
+          <ul style="margin:6px 0 0">
+            <li><code>package.json</code> ≈ <code>pom.xml</code> · <code>package-lock.json</code> ≈ exact locked dependency versions</li>
+            <li><code>npm ci</code> ≈ clean, reproducible Maven download (always use <code>npm ci</code> in CI, never <code>npm install</code>)</li>
+            <li><code>npm run build</code> ≈ <code>mvn package</code> — compiles JSX into plain HTML/JS/CSS files inside <code>dist/</code></li>
+            <li><code>nginx</code> ≈ serves those static <code>dist/</code> files super fast (Node.js is <em>NOT</em> needed in Production!)</li>
+          </ul>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div><strong>Local Verify Before Pushing (Exact Commands)</strong>
+<pre><code>npm ci                 # Clean install of exact locked dependencies
+npm run lint           # Checks for JS/React syntax &amp; code issues
+npm run build          # Creates production static files in ./dist/</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div><strong>Add <code>nginx.conf</code> (Zero-Static-Config API Proxy + React Router Support)</strong><br>
+            This single file makes React work on refresh (<code>try_files</code>) AND proxies <code>/api/</code> to your Python backend so you don't have to hardcode backend IPs in React!
+<pre><code>server {
+  listen 80;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  # React client-side routes (e.g. /pipelines, /lineage) fallback to index.html
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+
+  # Proxy API calls to ControlPanel Python API container
+  location /api/ {
+    proxy_pass http://cp-api:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div><strong>Add Multi-Stage Node → Nginx <code>Dockerfile</code> &amp; Test Locally</strong>
+<pre><code>FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]</code></pre>
+<pre><code>docker build -t anvizent-controlpanel-ui:1.0.0 .
+docker run -d --name cp-ui -p 3000:80 anvizent-controlpanel-ui:1.0.0
+# Open http://localhost:3000 -> React UI served by Nginx (~25 MB image!)</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div><strong>Add GitHub Actions CI/CD (<code>.github/workflows/ci-cd.yml</code>)</strong>
+<pre><code>name: ControlPanel UI CI/CD
+on:
+  push:
+    branches: [ main ]
+jobs:
+  ci-build-and-push:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+            ghcr.io/${{ github.repository }}:latest</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 9.5: PUTTING ALL 4 TOGETHER + SCALING -->
+      <div id="lab-all" class="card" style="border-top:4px solid #4f46e5">
+        <h3 style="margin-top:0">9.5 Putting All 4 Modules Together (One Target Server + Scaling Demo)</h3>
+        <p>
+          Once each module pushes its own Docker image to <code>ghcr.io</code>, your target Linux server only needs
+          <strong>one</strong> <code>docker-compose.yml</code> to run and update all 4 apps cleanly — zero JAR/WAR copying, zero JDK/Node/Python installed on the server!
+        </p>
+<pre><code>services:
+  migration-studio:
+    image: ghcr.io/&lt;org&gt;/anvizent-migration-studio:latest
+    ports: ["8085:8085"]
+    volumes: ["ams_data:/app/data"]         # Preserves /setup pointer across upgrades
+
+  dashboard-app:
+    image: ghcr.io/&lt;org&gt;/anvizent-dashboard-app:latest
+    ports: ["8080:8080"]
+
+  cp-api:
+    image: ghcr.io/&lt;org&gt;/anvizent-controlpanel-api:latest
+    env_file: ["./cp-api.env"]              # Runtime secrets only (never in Git)
+
+  cp-ui:
+    image: ghcr.io/&lt;org&gt;/anvizent-controlpanel-ui:latest
+    depends_on: [cp-api]
+    ports: ["3000:80"]                      # Nginx serves React &amp; proxies /api -&gt; cp-api
+
+volumes:
+  ams_data:</code></pre>
+        <p>
+          <strong>Horizontal Scaling Practice:</strong> Once running, test scaling with
+          <code>docker compose up -d --scale cp-api=2</code> behind Nginx — and when ready for cloud production,
+          these exact same 4 Docker images deploy straight onto Kubernetes / AWS ECS / Azure Container Apps with auto-scaling enabled!
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 10: EXACT DEV LINUX DEPLOYMENT RUNBOOK -->
+    <section id="dev-linux-runbook">
+      <h2>10. Complete Step-by-Step Runbook: Deploying Your Modules to Your VPN Dev Linux Machine</h2>
+      <p>
+        Follow these exact steps in order. You SSH into your VPN Dev Linux machine <strong>only in Step 1 (one time)</strong>.
+        After that, every deployment for all 4 modules happens automatically whenever you run <code>git push</code> from your laptop —
+        <strong>no SSH keys in GitHub Secrets needed</strong>, because the Self-Hosted Runner runs directly on your Dev Linux machine!
+      </p>
+
+      <div class="callout green">
+        <strong>Quick Mental Summary — Where Each File &amp; Tool Lives:</strong>
+        <div class="grid-2" style="margin-top:10px">
+          <div>
+            <strong>Inside Your Git Repo (Pushed from Laptop):</strong>
+            <ul style="margin:4px 0 0">
+              <li>Your source code (<code>src/</code>, <code>pom.xml</code>, etc.)</li>
+              <li><code>Dockerfile</code> — builds your app into a Docker image</li>
+              <li><code>.github/workflows/ci-cd.yml</code> — tells GitHub Actions to build/push image (Job 1) and deploy it (Job 2)</li>
+            </ul>
+          </div>
+          <div>
+            <strong>On Your VPN Dev Linux Machine (Set Up Once):</strong>
+            <ul style="margin:4px 0 0">
+              <li><strong>Docker Engine + Docker Compose</strong></li>
+              <li><strong>GitHub Self-Hosted Runner</strong> (receives Job 2 from GitHub over outbound HTTPS)</li>
+              <li><code>/opt/anvizent/docker-compose.yml</code> (pulls <code>ghcr.io/...:latest</code> &amp; runs on port <code>8085</code> with <code>/app/data</code> volume)</li>
+            </ul>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-weight:600">
+          Daily Loop: Write code → <code>git push</code> → GitHub Actions builds image (<code>Dockerfile</code>) → pushes to <code>ghcr.io</code> → Self-Hosted Runner executes <code>docker compose pull &amp;&amp; docker compose up -d</code> on Linux → Live!
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="card" style="border-top:4px solid #0284c7">
+        <h3 style="margin-top:0">Step 1 · One-Time Setup on Your Dev Linux Machine (Connect via VPN + SSH Once)</h3>
+
+        <div class="callout amber">
+          <strong>Important Clarification — Nothing Is "Dumped" Into <code>/opt/anvizent</code>!</strong>
+          <ul style="margin:6px 0 0">
+            <li><code>ghcr.io</code> does <strong>NOT</strong> push or dump source code or <code>.jar</code>/<code>.war</code> files into your Linux folder (it cannot even reach behind your VPN).</li>
+            <li><code>/opt/anvizent/</code> only holds your tiny <code>docker-compose.yml</code> recipe file (plus optional <code>.env</code> files for Python secrets) — <strong>no source code and no JARs live there</strong>.</li>
+            <li>When the <strong>Self-Hosted Runner</strong> executes <code>docker compose pull</code>, <strong>Docker pulls</strong> the compiled image from <code>ghcr.io</code> into Docker's own managed storage (<code>/var/lib/docker/</code>), and <code>docker compose up -d</code> starts the container on port <code>8085</code>.</li>
+          </ul>
+        </div>
+
+        <h3>1A. Install Docker Engine &amp; Docker Compose</h3>
+<pre><code># 1. Install Docker (Ubuntu / Debian)
+curl -fsSL https://get.docker.com | sh
+
+# 2. Allow your Linux user to run docker without sudo
+sudo usermod -aG docker $USER
+
+# 3. Log out and SSH back in once, then verify:
+docker --version
+docker compose version
+docker ps</code></pre>
+
+        <h3>1B. Create the Deployment Folder &amp; Master <code>docker-compose.yml</code></h3>
+<pre><code>sudo mkdir -p /opt/anvizent
+sudo chown -R $USER:$USER /opt/anvizent
+cd /opt/anvizent</code></pre>
+        <p>Create <code>/opt/anvizent/docker-compose.yml</code> (replace <code>&lt;github-owner&gt;</code> with your lowercase GitHub username or org):</p>
+<pre><code>services:
+  migration-studio:
+    image: ghcr.io/&lt;github-owner&gt;/anvizent-migration-studio:latest
+    container_name: migration-studio
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    volumes:
+      - ams_data:/app/data         # Keeps /setup bootstrap pointer across redeploys
+      - ams_exports:/app/exports
+
+  dashboard-app:
+    image: ghcr.io/&lt;github-owner&gt;/anvizent-dashboard-app:latest
+    container_name: dashboard-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+
+  cp-api:
+    image: ghcr.io/&lt;github-owner&gt;/anvizent-controlpanel-api:latest
+    container_name: cp-api
+    restart: unless-stopped
+    env_file:
+      - ./cp-api.env               # Keep DB/API secrets on server, never in Git
+    ports:
+      - "8000:8000"
+
+  cp-ui:
+    image: ghcr.io/&lt;github-owner&gt;/anvizent-pipeline-controlpanel:latest
+    container_name: cp-ui
+    restart: unless-stopped
+    depends_on:
+      - cp-api
+    ports:
+      - "3000:80"
+
+volumes:
+  ams_data:
+  ams_exports:</code></pre>
+
+        <h3>1C. Install &amp; Start the GitHub Self-Hosted Runner (as a Background Service)</h3>
+        <ol style="padding-left:20px;color:var(--text-2)">
+          <li>In GitHub, open your Repository (or Organization if sharing 1 runner across all 4 repos) → <strong>Settings → Actions → Runners → New self-hosted runner</strong>.</li>
+          <li>Select <strong>Linux</strong> + <strong>x64</strong>. GitHub displays a temporary registration <code>&lt;TOKEN&gt;</code> and exact download URL.</li>
+          <li>Run these commands on your Dev Linux machine:
+<pre><code>mkdir -p ~/actions-runner &amp;&amp; cd ~/actions-runner
+# Paste the curl + tar download commands shown on the GitHub Runners page, then:
+
+# Register runner with a custom label 'dev-linux'
+./config.sh --url https://github.com/&lt;github-owner&gt;/&lt;repo-or-org&gt; \
+            --token &lt;TOKEN_FROM_GITHUB&gt; \
+            --labels dev-linux \
+            --unattended
+
+# Install &amp; start as a permanent background Linux service (survives reboots!)
+sudo ./svc.sh install
+sudo ./svc.sh start
+sudo ./svc.sh status</code></pre>
+          </li>
+          <li>Verify in GitHub → <strong>Settings → Actions → Runners</strong>: your runner shows a green <strong>Idle</strong> badge!</li>
+        </ol>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="card" style="border-top:4px solid #059669">
+        <h3 style="margin-top:0">Step 2 · Add <code>Dockerfile</code> + <code>.github/workflows/ci-cd.yml</code> to Each Module Repo (On Your Laptop)</h3>
+        <p>
+          In each repo, place its <code>Dockerfile</code> (from Section 9.1–9.4) and <code>.github/workflows/ci-cd.yml</code>.
+          Notice how <strong>Job 1 runs on GitHub's cloud VM</strong> and <strong>Job 2 runs directly on your VPN Dev Linux machine</strong> (<code>runs-on: [self-hosted, dev-linux]</code>) — zero SSH needed!
+        </p>
+<pre><code>name: CI/CD to Dev Linux
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  # JOB 1 (CI): Runs on GitHub's free cloud Ubuntu VM
+  ci-build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # --- Swap these 2 lines per module ---
+      # Java (Migration Studio / Dashboard):
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - name: Run Tests
+        run: mvn -B test
+      # Python (cp-api): setup-python@v5 + pip install -r requirements.txt + pytest
+      # React  (cp-ui):  setup-node@v4   + npm ci + npm run build
+      # -------------------------------------
+
+      - name: Login to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build &amp; Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+            ghcr.io/${{ github.repository }}:latest
+
+  # JOB 2 (CD): Runs directly on YOUR VPN Dev Linux machine!
+  cd-deploy-dev:
+    needs: ci-build-and-push
+    runs-on: [ self-hosted, dev-linux ]
+    permissions:
+      packages: read
+    steps:
+      - name: Login to ghcr.io on Dev Linux
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Pull New Image &amp; Restart Container
+        run: |
+          cd /opt/anvizent
+          # Service name in docker-compose.yml: migration-studio | dashboard-app | cp-api | cp-ui
+          docker compose pull migration-studio
+          docker compose up -d migration-studio
+
+      - name: Verify App Health (Auto-Fail if Unhealthy)
+        run: |
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:8085/actuator/health | grep -q '"UP"'; then
+              echo "Deployment healthy!"
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose logs --tail=50 migration-studio
+          exit 1</code></pre>
+      </div>
+
+      <!-- STEP 3 & 4 -->
+      <div class="card" style="border-top:4px solid #4f46e5">
+        <h3 style="margin-top:0">Step 3 · Push Code &amp; Watch Your First Automated Deployment</h3>
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div><strong>Push from your Windows Laptop:</strong>
+<pre><code>git add Dockerfile .github/workflows/ci-cd.yml
+git commit -m "Add zero-config CI/CD pipeline for Dev Linux"
+git push origin main</code></pre>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div><strong>Watch Live Logs in GitHub:</strong> Open your repo → <strong>Actions</strong> tab. Click the running workflow to watch <code>ci-build-and-push</code> (build + test + push to <code>ghcr.io</code>) turn green, followed immediately by <code>cd-deploy-dev</code> pulling and starting the container on your VPN Dev Linux machine!</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div><strong>Verify in Browser (Over VPN):</strong>
+            <ul>
+              <li><strong>Migration Studio:</strong> <code>http://&lt;dev-linux-ip&gt;:8085</code> → complete <code>/setup</code> <strong>once</strong> for <code>migration_studio_db</code>. All future CI/CD redeploys skip <code>/setup</code> automatically!</li>
+              <li><strong>Dashboard App (WAR):</strong> <code>http://&lt;dev-linux-ip&gt;:8080</code></li>
+              <li><strong>ControlPanel API (Python):</strong> <code>http://&lt;dev-linux-ip&gt;:8000/docs</code></li>
+              <li><strong>ControlPanel UI (React):</strong> <code>http://&lt;dev-linux-ip&gt;:3000</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="card" style="border-top:4px solid #b45309">
+        <h3 style="margin-top:0">Step 4 · Day-2+ Workflow, Log Checks &amp; 10-Second Rollback Cheatsheet</h3>
+        <ul>
+          <li><strong>Normal Day-2+ Release:</strong> Edit code on laptop → test locally → <code>git push origin main</code> → live on Dev Linux in ~2 minutes. Zero SSH!</li>
+          <li><strong>Check Running Containers (if ever debugging):</strong> <code>docker ps</code></li>
+          <li><strong>Tail Live App Logs:</strong> <code>cd /opt/anvizent &amp;&amp; docker compose logs -f migration-studio</code></li>
+          <li><strong>10-Second Rollback to Previous Version:</strong> Edit <code>/opt/anvizent/docker-compose.yml</code>, replace <code>:latest</code> with the previous working <code>:sha-&lt;old-commit&gt;</code> tag from GitHub Packages, and run:
+<pre><code>cd /opt/anvizent &amp;&amp; docker compose pull migration-studio &amp;&amp; docker compose up -d migration-studio</code></pre>
+          </li>
+        </ul>
+      </div>
+
+      <!-- SECTION 10.5: CONNECTING CI/CD TO AUTO-SCALING PODS -->
+      <div id="cicd-to-autoscale" class="card" style="border-top:4px solid #059669;scroll-margin-top:20px">
+        <h3 style="margin-top:0;color:var(--green)">10.5 How This Exact CI/CD Flow Connects to Automatic Pod Scaling (Scale Up &amp; Scale Down)</h3>
+        <p>
+          Here is the beauty of building Docker images in CI and storing them in <code>ghcr.io</code>:
+          <strong>Your CI pipeline (Job 1), your <code>Dockerfile</code>, and your Java/React/Python code stay 100% IDENTICAL!</strong>
+          The <em>only</em> thing that changes when upgrading from 1 Dev Linux VM (Docker Compose) to Production Auto-Scaling Pods (Kubernetes / AWS EKS / Azure AKS / Google GKE) is the <strong>final 3 lines of Job 2 (CD)</strong>!
+        </p>
+
+        <table>
+          <thead>
+            <tr><th style="width:170px">Environment</th><th style="width:240px">Job 2 (CD) Command</th><th>How Scaling Works</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dev Linux VM</strong><br><small>(Docker Compose)</small></td>
+              <td><code>docker compose pull &amp;&amp; docker compose up -d</code></td>
+              <td>Runs 1 container per module on 1 VM. Great for learning, dev, and low-traffic internal tools.</td>
+            </tr>
+            <tr>
+              <td><strong>Production Cluster</strong><br><small>(Kubernetes / EKS / AKS / GKE)</small></td>
+              <td><code>kubectl set image deployment/migration-studio app=ghcr.io/...:sha-${{ github.sha }}</code></td>
+              <td><strong>100% Automated:</strong> Zero-downtime rolling rollout + <strong>HPA auto-adds/removes Pods</strong> on live CPU/RAM/Traffic demand + <strong>self-healing</strong> if any Pod crashes!</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Two Layers of Pure Automation Working Together 24×7</h3>
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;background:var(--blue-soft);border-color:var(--blue-border)">
+            <h3 style="margin-top:0;color:#0369a1">Layer 1: CI/CD Automation (Code Changes)</h3>
+            <ol style="padding-left:18px;margin:0;color:var(--text-2)">
+              <li>You run <code>git push origin main</code>.</li>
+              <li>CI runs tests, builds image, pushes <code>ghcr.io/...:sha-a1b2c3</code>.</li>
+              <li>CD runs <code>kubectl set image ...</code> (or GitOps tools like <strong>ArgoCD</strong> detect the new tag automatically!).</li>
+              <li>Kubernetes pulls the new image, starts new Pods, waits for <code>/actuator/health = UP</code>, shifts traffic, and retires old Pods with <strong>zero downtime</strong>.</li>
+            </ol>
+          </div>
+          <div class="card" style="margin-bottom:0;background:var(--green-soft);border-color:var(--green-border)">
+            <h3 style="margin-top:0;color:#047857">Layer 2: Runtime Auto-Scaling (Traffic Changes)</h3>
+            <ol style="padding-left:18px;margin:0;color:var(--text-2)">
+              <li><strong>Scale Up (High Demand):</strong> Metrics Server sees avg CPU &gt; 70% → <strong>HPA</strong> automatically creates Pod #3, #4 … up to <code>maxReplicas: 10</code> from the same <code>ghcr.io</code> image &amp; adds them to the Load Balancer.</li>
+              <li><strong>Node Scale Up:</strong> If Linux VMs run out of CPU/RAM, <strong>Cluster Autoscaler</strong> automatically boots a new cloud Linux VM!</li>
+              <li><strong>Scale Down (Low Demand):</strong> After traffic drops (5-min cooldown), HPA gracefully drains requests and removes extra Pods back to <code>minReplicas: 2</code> to save cost.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="callout amber" style="margin-top:14px">
+          <strong>Why You NEVER Touch Any New Machine During Auto-Scaling (Pod ≠ New Linux VM!):</strong>
+          <ul style="margin:6px 0 0">
+            <li><strong>On your 1 Dev Linux VM (Docker Compose):</strong> You do the one-time setup on that single VM because Docker Compose runs on 1 standalone box (no Kubernetes auto-scaling).</li>
+            <li><strong>In Kubernetes (Production Auto-Scaling):</strong> A <strong>Pod is NOT a new Linux machine</strong> — it is just another container running inside your cluster! You only apply 2 YAML blueprints once (<code>deployment.yaml</code> + <code>hpa.yaml</code>). When traffic spikes, Kubernetes automatically launches Pod #3, #4, #5 from <code>ghcr.io</code> with <strong>zero SSH and zero manual setup</strong>.</li>
+            <li><strong>What if Kubernetes needs a brand-new Linux VM?</strong> Cloud <strong>Cluster Autoscaler</strong> (AWS EKS / Azure AKS / GCP GKE) automatically boots a new VM from a pre-baked Kubernetes OS image (container runtime + <code>kubelet</code> already inside). It auto-joins the cluster in ~60 seconds and immediately starts pulling your <code>ghcr.io</code> Pods — you never log into it or install anything!</li>
+          </ul>
+        </div>
+
+        <div class="callout indigo" style="margin-top:14px">
+          <strong>Even Simpler Cloud Alternative (Zero Kubernetes Admin):</strong>
+          If you want automatic scale-up / scale-down (even down to 0 containers when idle!) <em>without</em> managing Kubernetes clusters,
+          the exact same <code>ghcr.io</code> Docker images deploy directly to <strong>Google Cloud Run</strong>, <strong>Azure Container Apps</strong>, or <strong>AWS ECS Fargate</strong> —
+          you just set <code>min=1, max=10</code> and the cloud handles load balancing, HTTPS, and auto-scaling automatically!
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 11: DEVOPS STICKY NOTES & MASTERY CHECKLIST -->
+    <section id="mastery-notes">
+      <h2>11. DevOps Sticky Notes &amp; Beginner-to-Mastery Checklist</h2>
+      <p>
+        Pin these 6 mental sticky notes — if you remember these 6 rules, you already understand 90% of real-world CI/CD &amp; DevOps engineering!
+      </p>
+
+      <div class="sticky-grid">
+        <div class="sticky yellow">
+          <strong>1. Never Push Compiled Files to Git</strong>
+          Push only source code + <code>Dockerfile</code> + <code>ci-cd.yml</code>. Let the CI Linux VM compile your <code>.jar</code>, <code>.war</code>, or React <code>dist/</code> cleanly every time.
+        </div>
+        <div class="sticky blue">
+          <strong>2. Docker Engine ≠ Docker Hub ≠ ghcr.io</strong>
+          <strong>Docker Engine</strong> builds &amp; runs containers (like the JVM). <strong>ghcr.io</strong> (or Docker Hub) is just the warehouse storing the images (like Nexus/Maven Central).
+        </div>
+        <div class="sticky green">
+          <strong>3. Pull, Not Push (VPN Secret!)</strong>
+          GitHub cannot SSH behind your corporate VPN. Installing the <strong>Self-Hosted Runner</strong> on your Linux Dev VM lets your VM pull jobs &amp; images outbound over HTTPS!
+        </div>
+        <div class="sticky purple">
+          <strong>4. Zero Static Config = Build Once</strong>
+          Never hardcode DB passwords or server IPs in code. Use env vars, Vault, or our <code>/setup</code> + <code>app_setup_state</code> screen so the exact same image runs in Dev, QA &amp; Prod.
+        </div>
+        <div class="sticky orange">
+          <strong>5. Pod ≠ New Linux Machine</strong>
+          A Pod is just a container. Kubernetes HPA adds/removes Pods from <code>ghcr.io</code> automatically in seconds — you never SSH into or configure any new machine!
+        </div>
+        <div class="sticky pink">
+          <strong>6. Stateless Pods + Shared DB</strong>
+          Keep app containers stateless (no local-only sessions or embedded H2 files). Store data in shared MySQL/Postgres, sessions in Redis/JWT, and files in shared volumes/S3.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Self-Check: Can You Explain Every Concept Below?</h3>
+        <ul class="checklist">
+          <li><span class="chk">✓</span> <span><strong>CI vs CD:</strong> CI tests &amp; packages code into an immutable Docker image; CD deploys that verified image to Dev/Staging/Prod.</span></li>
+          <li><span class="chk">✓</span> <span><strong>CI Server Anatomy:</strong> Orchestrator (GitHub Actions / Jenkins) + Runner (real Ubuntu Linux VM — cloud-hosted or self-hosted).</span></li>
+          <li><span class="chk">✓</span> <span><strong>Multi-Stack Unity:</strong> Java JAR, Java WAR (Tomcat), React (Nginx), and Python (Uvicorn) all ship as Docker images deployed the exact same way.</span></li>
+          <li><span class="chk">✓</span> <span><strong>Zero-Downtime &amp; Rollbacks:</strong> Rolling / Blue-Green deployments check <code>/actuator/health</code> before switching traffic; rollbacks just re-run the previous <code>:sha-xxxx</code> tag.</span></li>
+          <li><span class="chk">✓</span> <span><strong>Scaling &amp; Auto-Scaling:</strong> Vertical (bigger VM) vs Horizontal (more stateless Pods behind a Load Balancer), automated 24×7 by Kubernetes HPA &amp; Cluster Autoscaler.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 12: INTERVIEW CRACKING PLAYBOOK -->
+    <section id="interview-prep">
+      <h2>12. DevOps &amp; CI/CD Interview Cracking Playbook (Terminology + Real Q&amp;A)</h2>
+      <p>
+        In senior developer and DevOps interviews, interviewers rarely ask textbook definitions — they ask
+        <strong>architecture, trade-off, and production failure scenarios</strong>. Master the terminology table and
+        click any of the 12 real interview questions below to quiz yourself and reveal the model answer.
+      </p>
+
+      <h3>High-Value DevOps &amp; Cloud Terminology (Know These Cold for Interviews)</h3>
+      <table>
+        <thead>
+          <tr><th style="width:220px">Interview Term</th><th>Sharp, Interview-Ready Explanation</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="glossary-term">GitOps (ArgoCD / Flux)</td>
+            <td>Git is the single source of truth for <em>both</em> app code and deployment state. An agent inside Kubernetes watches your Git repo and automatically syncs the cluster whenever an image tag changes — no push-based deploy scripts needed.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">IaC (Terraform / CloudFormation)</td>
+            <td><strong>Infrastructure as Code:</strong> Defining cloud servers, VPCs, load balancers, and databases in versioned code files instead of clicking manually in AWS/Azure consoles.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Liveness vs Readiness vs Startup Probes</td>
+            <td><strong>Readiness:</strong> "Is this Pod ready to receive user traffic?" (removes from Load Balancer if false). <strong>Liveness:</strong> "Is this Pod deadlocked/crashed?" (restarts container if false). <strong>Startup:</strong> Gives slow-booting Java apps extra startup grace time before Liveness checks begin.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Image Tag vs Digest (SHA-256)</td>
+            <td>A tag like <code>:latest</code> is mutable (can point to different builds tomorrow). An immutable SHA digest (<code>@sha256:8f4a...</code>) or commit tag (<code>:sha-9f3a1c2</code>) guarantees the exact same binary runs everywhere.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">HPA vs VPA vs Cluster Autoscaler</td>
+            <td><strong>HPA</strong> adds/removes Pods horizontally (most common). <strong>VPA</strong> adjusts CPU/RAM requests of a Pod vertically. <strong>Cluster Autoscaler</strong> adds/removes underlying cloud Linux Worker VMs when Pods run out of room.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Shift-Left Security (DevSecOps)</td>
+            <td>Running security checks early in CI (secret scanning, Trivy container CVE scan, OWASP dependency check, SBOM generation) instead of discovering vulnerabilities after Production launch.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">Expand-Contract DB Migration</td>
+            <td>Zero-downtime database schema change pattern: (1) <em>Expand</em> — add new column/table compatibly while old &amp; new Pods coexist; (2) <em>Migrate</em> data &amp; deploy new app; (3) <em>Contract</em> — drop old column in a later release.</td>
+          </tr>
+          <tr>
+            <td class="glossary-term">DORA Metrics</td>
+            <td>The 4 industry metrics for CI/CD maturity: <strong>Deployment Frequency</strong>, <strong>Lead Time for Changes</strong>, <strong>Change Failure Rate</strong>, and <strong>MTTR</strong> (Mean Time to Recovery).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Top 12 Real-World CI/CD &amp; DevOps Interview Questions (Click to Reveal Answers)</h3>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">CI/CD Core</span>1. What is the difference between Continuous Integration, Continuous Delivery, and Continuous Deployment?</span></summary>
+        <div class="qa-ans">
+          <strong>CI</strong> automatically builds, tests, and packages every commit into an immutable artifact/Docker image.
+          <strong>Continuous Delivery</strong> automates everything up to Production with a <em>manual approval gate</em> before release.
+          <strong>Continuous Deployment</strong> removes that manual gate so every green commit deploys straight to Production automatically.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Networking / VPN</span>2. How do you deploy from GitHub Actions to a private Linux server behind a corporate VPN?</span></summary>
+        <div class="qa-ans">
+          GitHub's public cloud runners cannot SSH into private VPN IPs. The industry-standard solution is installing a
+          <strong>GitHub Self-Hosted Runner</strong> on the private Linux machine (or a bastion VM inside the VPN). It opens an
+          <strong>outbound HTTPS (443)</strong> connection to GitHub (zero inbound firewall ports opened), receives the CD job,
+          pulls the image from <code>ghcr.io</code>, and runs <code>docker compose up -d</code> or <code>kubectl</code> locally.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Docker</span>3. Why do we use Multi-Stage Dockerfiles for Java and React applications?</span></summary>
+        <div class="qa-ans">
+          Stage 1 includes heavy build tools (JDK + Maven or Node.js + npm) to compile the JAR/WAR or React <code>dist/</code> bundle.
+          Stage 2 copies <em>only</em> the compiled output into a minimal runtime image (JRE-only Alpine or Nginx Alpine).
+          This cuts image size by 70–90% (faster pulls &amp; auto-scaling) and shrinks the attack surface by removing compilers/shells from Production.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Scaling</span>4. Your Spring Boot app works fine with 1 container, but users get randomly logged out when scaled to 2+ Pods. Why, and how do you fix it?</span></summary>
+        <div class="qa-ans">
+          Default Tomcat HTTP sessions (<code>JSESSIONID</code>) are stored in <strong>in-memory RAM of a single container</strong>.
+          When the Load Balancer routes Request #1 to Pod #1 and Request #2 to Pod #2, Pod #2 doesn't recognize the session.
+          <strong>Fix:</strong> Make Pods stateless using <strong>JWT tokens</strong>, externalize sessions with <strong>Spring Session + Redis/JDBC</strong>, or (short-term) enable sticky sessions on the Load Balancer.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Best Practices</span>5. Why should you NEVER use the <code>:latest</code> Docker tag in Production?</span></summary>
+        <div class="qa-ans">
+          <code>:latest</code> is mutable and ambiguous — you cannot tell which exact Git commit is running, auto-scaling new Pods might pull a newer image than older Pods (version skew!), and rollbacks become guesswork.
+          Always tag and deploy immutable commit SHAs (<code>:sha-9f3a1c2</code>) or SemVer tags (<code>:v1.4.2</code>).
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">12-Factor</span>6. What does "Build Once, Deploy Everywhere" mean, and how do you handle environment-specific DB configs?</span></summary>
+        <div class="qa-ans">
+          You compile and build the Docker image <strong>once</strong> in CI and promote that exact same image across Dev → QA → Staging → Prod.
+          Never bake DB URLs or passwords into the image. Inject them at runtime via environment variables, Kubernetes Secrets / AWS Secrets Manager / Azure Key Vault, or a one-time setup screen persisted in a shared DB.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Zero-Downtime</span>7. How do Rolling Update, Blue-Green, and Canary deployments differ?</span></summary>
+        <div class="qa-ans">
+          <strong>Rolling Update</strong> replaces Pods gradually (cost-efficient, zero downtime, default in K8s).
+          <strong>Blue-Green</strong> runs two full environments side-by-side and flips 100% traffic instantly (1-second rollback, but 2× compute cost during release).
+          <strong>Canary</strong> routes a small slice (e.g., 5%) of real traffic to the new version, monitors error/latency metrics, and ramps up to 100% safely.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Databases</span>8. How do you handle breaking database schema changes during a zero-downtime rolling deployment?</span></summary>
+        <div class="qa-ans">
+          During a rolling deploy, <code>v1</code> and <code>v2</code> Pods run simultaneously against the same database!
+          Use the <strong>Expand-Contract pattern</strong> with Flyway/Liquibase/Alembic: Release 1 adds the new column (nullable) and dual-writes; Release 2 switches reads to the new column; Release 3 drops the old column once zero <code>v1</code> Pods remain.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Kubernetes</span>9. How does Kubernetes auto-scale Pods on demand without anyone SSH-ing into new machines?</span></summary>
+        <div class="qa-ans">
+          A Pod is a container, not a VM. Kubernetes <strong>HPA</strong> polls CPU/Memory/custom metrics every 15s and instructs the Control Plane to schedule new Pods from the container registry onto existing Worker Nodes.
+          If Nodes run out of capacity, <strong>Cluster Autoscaler</strong> boots new cloud VMs from a pre-baked Kubernetes OS image that auto-join the cluster in ~60s — zero manual server setup.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">React / SPA</span>10. Why do React apps built with Vite have a special gotcha with environment variables in CI/CD?</span></summary>
+        <div class="qa-ans">
+          Vite replaces <code>import.meta.env.VITE_*</code> at <strong>build time</strong> (<code>npm run build</code>), freezing URLs into static JS files.
+          To keep one immutable React image across environments, either route API calls through the same-origin Nginx reverse proxy (<code>/api → backend</code>) or generate a runtime <code>/env-config.js</code> at container startup.
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Reliability</span>11. What happens during a Rolling Update if the new Java Spring Boot Pod crashes on startup?</span></summary>
+        <div class="qa-ans">
+          Because the <strong>Readiness Probe</strong> (<code>/actuator/health</code>) never returns HTTP <code>200 UP</code>, Kubernetes refuses to route any user traffic to the broken Pod and pauses the rollout — keeping existing healthy <code>v1</code> Pods serving 100% of users with zero outage!
+        </div>
+      </details>
+
+      <details class="qa-item">
+        <summary><span><span class="qa-tag">Security</span>12. How do you prevent secrets (DB passwords, API keys) from leaking in CI/CD pipelines?</span></summary>
+        <div class="qa-ans">
+          (1) Never commit <code>.env</code> or credentials to Git (add pre-commit &amp; CI secret scanning like Gitleaks).
+          (2) Store secrets in GitHub Secrets / Vault / AWS Secrets Manager and mask them in CI logs.
+          (3) Use OIDC short-lived tokens instead of long-lived static cloud keys, and run containers as a <strong>non-root user</strong> (<code>USER ams</code> in Dockerfile).
+        </div>
+      </details>
+    </section>
+
+    <div class="footer">
+      <span><strong>Authored by Naresh Sanda</strong> · Public CI/CD, Deployment &amp; Auto-Scaling Engineering Handbook</span>
+      <span>Java · React · Python · Docker · GitHub Actions · Kubernetes</span>
+    </div>
+  </main>
+</div>
+
+<button type="button" class="back-top" id="backTopBtn" title="Back to top">↑</button>
+
+<script>
+(function () {
+  // ── 1. Premium Sidebar: Search Filter, Scroll-Spy, Reading Progress & Mobile Drawer ──
+  const tocLinks = Array.from(document.querySelectorAll('#tocNav a[href^="#"]'));
+  const tocFilter = document.getElementById('tocFilter');
+  const sbFill = document.getElementById('sbFill');
+  const sbPct = document.getElementById('sbPct');
+  const backTop = document.getElementById('backTopBtn');
+  const sidebar = document.getElementById('sidebarNav');
+  const mobileBtn = document.getElementById('mobileMenuBtn');
+
+  if (mobileBtn && sidebar) {
+    mobileBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    tocLinks.forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+  }
+
+  if (tocFilter) {
+    tocFilter.addEventListener('input', () => {
+      const q = tocFilter.value.trim().toLowerCase();
+      tocLinks.forEach(a => {
+        a.classList.toggle('toc-hidden', !!q && !a.textContent.toLowerCase().includes(q));
+      });
+    });
+  }
+
+  const targets = tocLinks
+    .map(a => ({ a, el: document.querySelector(a.getAttribute('href')) }))
+    .filter(x => x.el);
+
+  function updateScrollState() {
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
+    if (sbFill) sbFill.style.width = pct + '%';
+    if (sbPct) sbPct.textContent = pct + '%';
+    if (backTop) backTop.classList.toggle('show', window.scrollY > 420);
+
+    let current = targets[0];
+    for (const t of targets) {
+      if (t.el.getBoundingClientRect().top <= 115) current = t;
+    }
+    tocLinks.forEach(a => a.classList.toggle('toc-active', current && a === current.a));
+  }
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  updateScrollState();
+
+  if (backTop) backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // ── 2. Auto-inject 1-Click Copy Button on Every Code Block ──
+  document.querySelectorAll('pre').forEach(pre => {
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+      } catch (_) {
+        btn.textContent = 'Select & Ctrl+C';
+      }
+    });
+    wrap.appendChild(btn);
+  });
+
+  // ── 3. Interactive Animated CI/CD & Auto-Scaling Simulator ──
+  const $ = id => document.getElementById(id);
+  const nodes = [1, 2, 3, 4, 5].map(n => $('sn-' + n));
+  const btns = ['simPushBtn', 'simScaleBtn', 'simRollbackBtn'].map(id => $(id));
+  let busy = false;
+
+  function setBusy(v) { busy = v; btns.forEach(b => { if (b) b.disabled = v; }); }
+  function clearNodes() { nodes.forEach(n => n.classList.remove('sim-active', 'sim-done', 'sim-warn')); }
+  function setNode(idx, cls, sub) {
+    const el = $('sn-' + idx);
+    el.classList.remove('sim-active', 'sim-done', 'sim-warn');
+    if (cls) el.classList.add(cls);
+    if (sub) $('sn-' + idx + '-sub').textContent = sub;
+  }
+  function renderPods(list, img, cpu) {
+    $('simPodsHost').innerHTML = list.map(p => '<span class="sim-pod ' + (p.cls || '') + '">' + p.label + '</span>').join('');
+    $('simCpuText').innerHTML = 'Active Image: <strong>' + img + '</strong> · Avg CPU: <strong>' + cpu + '</strong> · Replicas: <strong>' + list.length + ' / 10</strong>';
+  }
+  function say(html) { $('simNarrator').innerHTML = html; }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  $('simPushBtn').addEventListener('click', async () => {
+    if (busy) return;
+    setBusy(true); clearNodes();
+    setNode(1, 'sim-active', 'git push (v1.0.2)');
+    say('<strong>Step 1 (Your Laptop):</strong> You edit code and run <code>git push origin main</code>. Only source code + Dockerfile are pushed.');
+    await wait(1100);
+    setNode(1, 'sim-done', 'Pushed commit sha-9f3a');
+
+    setNode(2, 'sim-active', 'Running mvn test…');
+    say('<strong>Step 2 (GitHub Cloud Ubuntu VM):</strong> GitHub boots a temporary Linux VM, runs unit tests, and compiles the app.');
+    await wait(1200);
+    setNode(2, 'sim-active', 'docker build v1.0.2');
+    say('<strong>Step 2b (Docker Build):</strong> Tests passed! Multi-stage Dockerfile packages your app + runtime into an immutable image.');
+    await wait(1100);
+    setNode(2, 'sim-done', 'Tests ✓ · Build ✓');
+
+    setNode(3, 'sim-active', 'Pushing v1.0.2…');
+    say('<strong>Step 3 (ghcr.io Registry):</strong> CI uploads <code>ghcr.io/...:v1.0.2</code> (and <code>:sha-9f3a</code>) to GitHub Packages.');
+    await wait(1100);
+    setNode(3, 'sim-done', 'Stored: v1.0.1, v1.0.2');
+
+    setNode(4, 'sim-active', 'Pulling v1.0.2…');
+    say('<strong>Step 4 (VPN Dev Linux / K8s):</strong> Self-Hosted Runner pulls <code>v1.0.2</code> from <code>ghcr.io</code> and starts rolling update.');
+    await wait(1100);
+    renderPods([
+      { label: 'Pod #1 (v1.0.2) · Starting…', cls: 'v2' },
+      { label: 'Pod #2 (v1.0.1) · Serving', cls: '' }
+    ], 'v1.0.1 → v1.0.2', '34%');
+    await wait(1000);
+    setNode(4, 'sim-done', 'Rolling deploy ✓');
+
+    setNode(5, 'sim-done', 'v1.0.2 LIVE (:8085)');
+    renderPods([
+      { label: 'Pod #1 (v1.0.2) · Healthy', cls: 'v2' },
+      { label: 'Pod #2 (v1.0.2) · Healthy', cls: 'v2' }
+    ], 'v1.0.2', '29%');
+    say('<strong>Step 5 (Live URL!):</strong> <code>/actuator/health</code> returned <code>200 UP</code>! All traffic now hits <strong>v1.0.2</strong> with zero downtime and zero manual SSH.');
+    setBusy(false);
+  });
+
+  $('simScaleBtn').addEventListener('click', async () => {
+    if (busy) return;
+    setBusy(true); clearNodes();
+    setNode(5, 'sim-warn', 'Traffic Spike! CPU 86%');
+    renderPods([
+      { label: 'Pod #1 (v1.0.2) · CPU 88%', cls: 'v2' },
+      { label: 'Pod #2 (v1.0.2) · CPU 84%', cls: 'v2' }
+    ], 'v1.0.2', '86% (Threshold > 70%)');
+    say('<strong>Traffic Spike Detected:</strong> Users flood the app — average CPU crosses <strong>70%</strong>. Kubernetes HPA triggers automatically!');
+    await wait(1300);
+
+    setNode(3, 'sim-active', 'Serving v1.0.2 image');
+    setNode(4, 'sim-active', 'HPA: +2 Pods');
+    renderPods([
+      { label: 'Pod #1 (v1.0.2) · Healthy', cls: 'v2' },
+      { label: 'Pod #2 (v1.0.2) · Healthy', cls: 'v2' },
+      { label: '+ Pod #3 (v1.0.2) · Auto-Added', cls: 'scaling' },
+      { label: '+ Pod #4 (v1.0.2) · Auto-Added', cls: 'scaling' }
+    ], 'v1.0.2', '42% (Balanced!)');
+    say('<strong>Automatic Scale-Up:</strong> Kubernetes pulls <code>v1.0.2</code> from <code>ghcr.io</code> and launches Pod #3 &amp; Pod #4 in seconds — <em>zero SSH, zero manual VM setup!</em>');
+    await wait(1800);
+
+    setNode(3, 'sim-done', 'Image ready');
+    setNode(4, 'sim-done', 'HPA: Scale-In to 2');
+    setNode(5, 'sim-done', 'Traffic Normal · 24%');
+    renderPods([
+      { label: 'Pod #1 (v1.0.2) · Healthy', cls: 'v2' },
+      { label: 'Pod #2 (v1.0.2) · Healthy', cls: 'v2' }
+    ], 'v1.0.2', '24%');
+    say('<strong>Automatic Scale-Down:</strong> Traffic calmed down. After cooldown, HPA gracefully drains &amp; removes Pod #3 and Pod #4 to save cloud cost.');
+    setBusy(false);
+  });
+
+  $('simRollbackBtn').addEventListener('click', async () => {
+    if (busy) return;
+    setBusy(true); clearNodes();
+    setNode(5, 'sim-warn', 'Bug spotted in v1.0.2');
+    say('<strong>Rollback Triggered:</strong> Suppose a bug is found in <code>v1.0.2</code>. No need to recompile or rebuild anything!');
+    await wait(1100);
+
+    setNode(3, 'sim-active', 'Pulling old v1.0.1');
+    setNode(4, 'sim-active', 'Switch tag -> v1.0.1');
+    say('<strong>10-Second Rollback:</strong> CD simply points back to the already-tested <code>ghcr.io/...:v1.0.1</code> image stored in GitHub Packages.');
+    await wait(1200);
+
+    setNode(3, 'sim-done', 'v1.0.1 restored');
+    setNode(4, 'sim-done', 'Rollback complete');
+    setNode(5, 'sim-done', 'v1.0.1 LIVE (:8085)');
+    renderPods([
+      { label: 'Pod #1 (v1.0.1) · Healthy', cls: '' },
+      { label: 'Pod #2 (v1.0.1) · Healthy', cls: '' }
+    ], 'v1.0.1', '26%');
+    say('<strong>Recovered in Seconds:</strong> All Pods are safely back on <strong>v1.0.1</strong> with zero panic and zero manual JAR hunting.');
+    setBusy(false);
+  });
+})();
+</script>
+</body>
+</html>
